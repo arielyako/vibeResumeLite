@@ -25,8 +25,31 @@
   </script>
   <style>
     /* Custom typography & resume document preview styling (Light & Dark Modes) */
+    .resume-preview h1 {
+      font-size: 1.55rem;
+      font-weight: 800;
+      text-align: center;
+      color: #0f172a;
+      margin-bottom: 0.25rem;
+      letter-spacing: -0.01em;
+    }
+    html.dark .resume-preview h1 {
+      color: #f8fafc;
+    }
+    .resume-preview p.contact {
+      text-align: center;
+      font-size: 0.8125rem;
+      color: #475569;
+      margin-bottom: 1.1rem;
+      padding-bottom: 0.75rem;
+      border-bottom: 1px solid #e2e8f0;
+    }
+    html.dark .resume-preview p.contact {
+      color: #94a3b8;
+      border-bottom-color: #1e293b;
+    }
     .resume-preview h2 {
-      font-size: 1.1rem;
+      font-size: 1.05rem;
       font-weight: 700;
       text-transform: uppercase;
       letter-spacing: 0.05em;
@@ -39,9 +62,6 @@
     html.dark .resume-preview h2 {
       color: #f1f5f9;
       border-bottom-color: #334155;
-    }
-    .resume-preview h2:first-child {
-      margin-top: 0;
     }
     .resume-preview h3 {
       font-size: 0.95rem;
@@ -57,7 +77,7 @@
       font-size: 0.875rem;
       line-height: 1.55;
       color: #334155;
-      margin-bottom: 0.4rem;
+      margin-bottom: 0.45rem;
     }
     html.dark .resume-preview p {
       color: #cbd5e1;
@@ -72,11 +92,6 @@
     }
     html.dark .resume-preview ul {
       color: #cbd5e1;
-    }
-    .resume-preview ul ul {
-      list-style-type: circle;
-      margin-top: 0.15rem;
-      margin-bottom: 0.25rem;
     }
     .resume-preview li {
       margin-bottom: 0.2rem;
@@ -119,21 +134,26 @@
           </h1>
         </div>
         <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-0.5">
-          Parse Markdown inventory, redact company &amp; university names, render your prompt, and restore tailored output.
+          Parse Markdown inventory, redact personal &amp; institutional identifiers, render your prompt, and restore tailored output.
         </p>
       </div>
-      <div class="flex items-center gap-2.5">
+      <div class="flex flex-wrap items-center gap-2">
+        <button
+          id="loadSampleBtn"
+          type="button"
+          class="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs sm:text-sm font-medium rounded-lg border border-indigo-200 dark:border-indigo-800/80 bg-indigo-50/80 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 hover:bg-indigo-100 dark:hover:bg-indigo-900/60 transition cursor-pointer"
+        >
+          Load Sample Data
+        </button>
         <button
           id="themeToggleBtn"
           type="button"
           aria-label="Toggle Dark Mode"
           class="inline-flex items-center gap-2 px-3.5 py-2 text-xs sm:text-sm font-medium rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700/80 transition cursor-pointer"
         >
-          <!-- Sun Icon (shown in dark mode) -->
           <svg id="sunIcon" class="w-4 h-4 hidden dark:block text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
           </svg>
-          <!-- Moon Icon (shown in light mode) -->
           <svg id="moonIcon" class="w-4 h-4 block dark:hidden text-slate-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
           </svg>
@@ -144,7 +164,7 @@
           type="button"
           class="px-3.5 py-2 text-xs sm:text-sm font-medium rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-800/70 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition cursor-pointer"
         >
-          Reset All
+          Clear
         </button>
       </div>
     </div>
@@ -193,7 +213,7 @@
           </p>
           <textarea
             id="jobDescriptionInput"
-            rows="14"
+            rows="16"
             placeholder="Paste the target job description here..."
             class="w-full flex-1 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-950/70 p-3.5 text-sm text-slate-800 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:bg-white dark:focus:bg-slate-950 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 outline-none transition resize-y"
           ></textarea>
@@ -209,26 +229,40 @@
             <span class="text-xs font-mono text-slate-400 dark:text-slate-500">{{resume_inventory}}</span>
           </div>
           <p class="text-xs text-slate-500 dark:text-slate-400 mb-3">
-            Paste your Markdown resume inventory using <code class="px-1 py-0.5 bg-slate-100 dark:bg-slate-800 rounded text-slate-700 dark:text-slate-300">## Summary</code>, <code class="px-1 py-0.5 bg-slate-100 dark:bg-slate-800 rounded text-slate-700 dark:text-slate-300">## Experience</code>, <code class="px-1 py-0.5 bg-slate-100 dark:bg-slate-800 rounded text-slate-700 dark:text-slate-300">## Projects</code>, and <code class="px-1 py-0.5 bg-slate-100 dark:bg-slate-800 rounded text-slate-700 dark:text-slate-300">## Education</code>.
+            Starts with <code class="px-1 py-0.5 bg-slate-100 dark:bg-slate-800 rounded text-slate-700 dark:text-slate-300"># **Name**</code>, <code class="px-1 py-0.5 bg-slate-100 dark:bg-slate-800 rounded text-slate-700 dark:text-slate-300">&lt;p class="contact"&gt;</code>, unheaded summary, followed by <code class="px-1 py-0.5 bg-slate-100 dark:bg-slate-800 rounded text-slate-700 dark:text-slate-300">## Experience</code>, <code class="px-1 py-0.5 bg-slate-100 dark:bg-slate-800 rounded text-slate-700 dark:text-slate-300">## Projects</code>, and <code class="px-1 py-0.5 bg-slate-100 dark:bg-slate-800 rounded text-slate-700 dark:text-slate-300">## Education</code>.
           </p>
           <textarea
             id="resumeMarkdownInput"
-            rows="14"
-            placeholder="## Summary
-Your professional summary...
+            rows="16"
+            placeholder='# **Name**
+<p class="contact">
+Location, Country
+|
+phoneNumber
+|
+<a href="mailto:email@email.com">email@email.com</a>
+|
+<a href="https://www.linkedin.com/in/username/">linkedin.com/in/username</a>
+</p>
+
+summary
 
 ## Experience
-### **Role** | **Company Name, Location** | *Mo YYYY – Mo YYYY*
+### **Role** | **Company Name, Location** | *Mo YYYY - Mo YYYY*
 - bullet point 1
 - bullet point 2
 
 ## Projects
-### [**Project Name 1**](https://link-if-available) | *Mo YYYY – Mo YYYY*
-- Project situation/task/achievement/result
+### [**Project Name 1**](projectLinkIfHasSome) | *Mo YYYY - Mo YYYY*
+- project situation/task/achievement/result
+
+### **Project Name 2** | *Mo YYYY - Mo YYYY*
+- project situation/task/achievement/result
 
 ## Education
-- **Level and Major** | University Name, Location | *Mo YYYY – Mo YYYY*
-Score or GPA: n/X"
+- **Level and Major** | University Name, Location | *Mo YYYY - Mo YYYY*
+Score or GPA: n/X
+- **Level and Major** | University Name, Location | *Mo YYYY - Mo YYYY*'
             class="w-full flex-1 font-mono text-xs sm:text-[13px] leading-relaxed rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-950/70 p-3.5 text-slate-800 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:bg-white dark:focus:bg-slate-950 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 outline-none transition resize-y"
           ></textarea>
         </div>
@@ -237,7 +271,7 @@ Score or GPA: n/X"
       <!-- Generate Action Bar -->
       <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 transition-colors">
         <div class="text-xs text-slate-500 dark:text-slate-400">
-          Company and university names are automatically masked with reversible tokens (e.g., <code class="font-mono text-slate-700 dark:text-slate-300">[REDACTED_COMPANY_1]</code>) before injecting into your prompt.
+          Name, location, country, phone, email, LinkedIn, company names, and university names are masked with reversible tokens before rendering.
         </div>
         <button
           id="renderPromptBtn"
@@ -247,7 +281,7 @@ Score or GPA: n/X"
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
           </svg>
-          Generate Rendered Prompt
+          Parse, Redact &amp; Render Prompt
         </button>
       </div>
     </section>
@@ -261,7 +295,7 @@ Score or GPA: n/X"
               Rendered Prompt (Ready to Copy)
             </h2>
             <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">
-              Sensitive company and university names are masked below. Click <strong>Copy Rendered Prompt</strong> to copy and unlock Step 3.
+              All personal identifiers, companies, and universities are masked below. Click <strong>Copy Rendered Prompt</strong> to copy and unlock Step 3.
             </p>
           </div>
           <button
@@ -315,7 +349,7 @@ Score or GPA: n/X"
         <textarea
           id="llmJsonInput"
           rows="10"
-          placeholder='Paste the JSON returned by the LLM here (e.g., { "summary": "...", "experience": [...], "projects": [...], "education": [...] })'
+          placeholder='Paste the JSON returned by the LLM here (e.g., { "header": {...}, "summary": "...", "experience": [...], "projects": [...], "education": [...] })'
           class="w-full font-mono text-xs sm:text-[13px] leading-relaxed rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50/60 dark:bg-slate-950/70 p-4 text-slate-800 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:bg-white dark:focus:bg-slate-950 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 outline-none transition resize-y"
         ></textarea>
 
@@ -330,7 +364,7 @@ Score or GPA: n/X"
             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
             </svg>
-            Reconstruct Resume
+            Reconstruct Unredacted Resume
           </button>
         </div>
       </div>
@@ -342,7 +376,7 @@ Score or GPA: n/X"
           <div class="flex items-center justify-between gap-2 mb-3">
             <div>
               <h3 class="text-sm sm:text-base font-bold text-slate-900 dark:text-white">Raw Markdown Output</h3>
-              <p class="text-xs text-slate-500 dark:text-slate-400">Original schema restored with real institution names</p>
+              <p class="text-xs text-slate-500 dark:text-slate-400">Original schema restored with real personal &amp; institution names</p>
             </div>
             <button
               id="copyRawMdBtn"
@@ -394,35 +428,95 @@ Score or GPA: n/X"
     //
     // Note: The Required JSON Output Format Example is appended automatically
     // at the end of the rendered prompt.
-    const PROMPT_TEMPLATE = `Role: You are an expert Technical Recruiter and Executive Resume Writer specializing in ATS optimization and high-impact, evidence-based career storytelling.
-
-Objective:
-Tailor the candidate's redacted resume inventory to align tightly with the target job description while maintaining 100% factual fidelity to the candidate's documented work history.
-
-### Target Job Description:
-{{job_description}}
-
-### Candidate Resume Inventory (Redacted JSON):
-{{resume_inventory}}
-
-### Tailoring & Grounding Rules:
-1. **Strict Empirical Grounding (Zero Hallucination):**
-   - Do NOT invent metrics, percentages, user counts, tools, frameworks, certifications, or job titles that are not explicitly present in the candidate's resume inventory.
-   - Only reframe, prioritize, and tighten existing accomplishments to mirror the terminology and priorities of the target job description.
-2. **Targeted Summary:**
-   - Craft a concise, 2–3 sentence professional summary connecting the candidate's core strengths, domain experience, and technical stack directly to the key requirements in the job description.
-3. **Experience & Projects Prioritization:**
-   - Retain the chronological order of roles and projects.
-   - Select and refine the highest-signal bullet points for each role/project using strong action verbs and existing quantifiable outcomes.
-   - Remove or condense low-relevance bullets so every line earns its space on a concise, high-impact resume.
-4. **Redaction Token Preservation (CRITICAL):**
-   - Keep all placeholder tokens (such as \`[REDACTED_COMPANY_1]\` and \`[REDACTED_UNIVERSITY_1]\`) completely intact and unmodified in their exact fields.
-   - Do NOT attempt to guess, unmask, or rename redacted organizations.
-5. **Output Format:**
-   - Return ONLY valid, parseable JSON adhering strictly to the schema appended at the end of this prompt (no conversational preamble or postscript).`;
+    const PROMPT_TEMPLATE = [
+      'Role: You are an expert Technical Recruiter and Executive Resume Writer specializing in ATS optimization and high-impact, evidence-based career storytelling.',
+      '',
+      'Objective:',
+      'Tailor the candidate\'s redacted resume inventory to align tightly with the target job description while maintaining 100% factual fidelity to the candidate\'s documented work history.',
+      '',
+      '### Target Job Description:',
+      '{{job_description}}',
+      '',
+      '### Candidate Resume Inventory (Redacted JSON):',
+      '{{resume_inventory}}',
+      '',
+      '### Tailoring & Grounding Rules:',
+      '1. **Strict Empirical Grounding (Zero Hallucination):**',
+      '   - Do NOT invent metrics, percentages, user counts, tools, frameworks, certifications, or job titles that are not explicitly present in the candidate\'s resume inventory.',
+      '   - Only reframe, prioritize, and tighten existing accomplishments to mirror the terminology and priorities of the target job description.',
+      '2. **Targeted Summary:**',
+      '   - Craft a concise, 2-3 sentence professional summary connecting the candidate\'s core strengths, domain experience, and technical stack directly to the key requirements in the job description.',
+      '3. **Experience & Projects Prioritization:**',
+      '   - Retain the chronological order of roles and projects.',
+      '   - Select and refine the highest-signal bullet points for each role/project using strong action verbs and existing quantifiable outcomes.',
+      '   - Remove or condense low-relevance bullets so every line earns its space on a concise, high-impact resume.',
+      '4. **Redaction Token Preservation (CRITICAL):**',
+      '   - Keep all placeholder tokens (such as `[REDACTED_NAME]`, `[REDACTED_LOCATION]`, `[REDACTED_COUNTRY]`, `[REDACTED_PHONE]`, `[REDACTED_EMAIL]`, `[REDACTED_LINKEDIN]`, `[REDACTED_COMPANY_1]`, and `[REDACTED_UNIVERSITY_1]`) completely intact and unmodified in their exact fields.',
+      '   - Do NOT attempt to guess, unmask, or rename redacted individuals, locations, or organizations.',
+      '5. **Output Format:**',
+      '   - Return ONLY valid, parseable JSON adhering strictly to the schema appended at the end of this prompt (no conversational preamble or postscript).'
+    ].join('\n');
 
     // =========================================================================
-    // 2. THEME CONTROLLER (LIGHT / DARK MODE)
+    // 2. SAMPLE DATA (UPDATED FORMAT WITH HEADER, CONTACT BLOCK & SUMMARY)
+    // =========================================================================
+    const SAMPLE_JOB_DESCRIPTION = [
+      'Senior Machine Learning Engineer - Applied AI Platform',
+      '',
+      'About the Role:',
+      'We are looking for a Senior Machine Learning Engineer to design, deploy, and scale production LLM and recommendation pipelines serving millions of daily active users.',
+      '',
+      'Key Responsibilities:',
+      '- Architect end-to-end RAG, fine-tuning, and low-latency inference services in Python and PyTorch.',
+      '- Optimize model serving throughput, GPU utilization, and distributed feature pipelines.',
+      '- Partner with product and platform teams to ship measurable improvements in search relevance and user engagement.',
+      '',
+      'Qualifications:',
+      '- 4+ years of industry experience building and deploying production ML/NLP systems.',
+      '- Strong proficiency in Python, PyTorch, Hugging Face Transformers, Docker, Kubernetes, and AWS/GCP.',
+      '- Proven track record of reducing inference latency and improving model evaluation metrics.'
+    ].join('\n');
+
+    const SAMPLE_RESUME_MARKDOWN = [
+      '# **Alex Mercer**',
+      '<p class="contact">',
+      'San Francisco, USA',
+      '|',
+      '+1 (415) 890-3412',
+      '|',
+      '<a href="mailto:alex.mercer@example.com">alex.mercer@example.com</a>',
+      '|',
+      '<a href="https://www.linkedin.com/in/alexmercer-ai/">linkedin.com/in/alexmercer-ai</a>',
+      '</p>',
+      '',
+      'Senior Machine Learning Engineer with 5+ years of experience designing, fine-tuning, and scaling production NLP, RAG, and distributed inference systems. Proven track record of cutting P99 model latency by 58% and driving measurable relevance gains across high-throughput consumer platforms.',
+      '',
+      '## Experience',
+      '### **Senior Machine Learning Engineer** | **Nebula AI Systems, San Francisco, CA** | *Mar 2023 - Present*',
+      '- Architected a multi-stage hybrid RAG and cross-encoder reranking pipeline using PyTorch, FAISS, and vLLM, improving enterprise search NDCG@10 by 19% across 4.2M daily queries.',
+      '- Reduced P99 LLM inference latency from 620ms to 260ms (58% reduction) via FP8 quantization, continuous batching, and Triton Inference Server on AWS EKS.',
+      '- Built an automated offline/online evaluation harness tracking hallucination rates and retrieval recall across 12 production models.',
+      '',
+      '### **Machine Learning Engineer** | **Vortex Cloud Commerce, Seattle, WA** | *Jun 2020 - Feb 2023*',
+      '- Developed real-time two-tower neural recommendation models in Python and PyTorch, lifting checkout conversion by 8.4% and generating $6.5M in incremental annualized revenue.',
+      '- Engineered streaming feature pipelines with Apache Kafka and Feast serving 45,000 requests per second at sub-15ms feature lookup latency.',
+      '- Led migration of 18 legacy batch scoring jobs to containerized Kubernetes workflows, cutting monthly GPU compute spend by 34%.',
+      '',
+      '## Projects',
+      '### [**FlashRAG-Eval**](https://github.com/alexmercer/flashrag-eval) | *Jan 2024 - Present*',
+      '- Built an open-source distributed evaluation benchmark for retrieval-augmented generation pipelines with 1,400+ GitHub stars, supporting synthetic dataset generation and latency/cost Pareto profiling.',
+      '',
+      '### **Distributed LoRA Fine-Tuning Orchestrator** | *Aug 2023 - Dec 2023*',
+      '- Implemented multi-node QLoRA training workflows with DeepSpeed ZeRO-3 and Weights & Biases telemetry, cutting 7B-parameter domain adaptation runtimes by 46%.',
+      '',
+      '## Education',
+      '- **M.S. in Computer Science (Machine Learning Specialization)** | Stanford University, Stanford, CA | *Sep 2018 - Jun 2020*',
+      'Score or GPA: 3.92/4.0',
+      '- **B.S. in Electrical Engineering & Computer Sciences** | University of California, Berkeley, Berkeley, CA | *Aug 2014 - May 2018*'
+    ].join('\n');
+
+    // =========================================================================
+    // 3. THEME CONTROLLER (LIGHT / DARK MODE)
     // =========================================================================
     const themeToggleBtn = document.getElementById('themeToggleBtn');
     const themeToggleLabel = document.getElementById('themeToggleLabel');
@@ -441,14 +535,643 @@ Tailor the candidate's redacted resume inventory to align tightly with the targe
     });
 
     // =========================================================================
-    // 3. APPLICATION STATE (Reversible Redaction Vault)
+    // 4. APPLICATION STATE (REVERSIBLE REDACTION VAULT)
     // =========================================================================
-    // 1. CUSTOM PROMPT TEMPLATE CONFIGURATION (EDIT YOUR PROMPT HERE)
+    const appState = {
+      redactionMap: {}, // token -> realValue
+      reverseMap: {},   // realValue -> token
+    };
+
     // =========================================================================
-    // 10. UI EVENT HANDLERS & WORKFLOW ORCHESTRATION
+    // 5. MARKDOWN PARSER (HEADER, CONTACT HTML, UNHEADED SUMMARY & SECTIONS)
+    // =========================================================================
+    function parseResumeMarkdown(md) {
+      const result = {
+        header: {
+          name: '',
+          location: '',
+          country: '',
+          phone: '',
+          email: '',
+          emailHref: '',
+          linkedin: '',
+          linkedinHref: '',
+        },
+        summary: '',
+        experience: [],
+        projects: [],
+        education: [],
+      };
+
+      let workingMd = (md || '').replace(/\r\n/g, '\n').trim();
+
+      // 1. Extract top `# **Name**` (or `# Name`)
+      const nameMatch = workingMd.match(/^#\s+\*{0,2}(.+?)\*{0,2}\s*(?:\n|$)/);
+      if (nameMatch) {
+        result.header.name = nameMatch[1].trim();
+        workingMd = workingMd.slice(nameMatch[0].length).trim();
+      }
+
+      // 2. Extract `<p class="contact">...</p>`
+      const contactMatch = workingMd.match(/<p\s+class=["']contact["'][^>]*>([\s\S]*?)<\/p>/i);
+      if (contactMatch) {
+        const rawContactInner = contactMatch[1];
+        const parts = rawContactInner
+          .split('|')
+          .map((part) => part.trim())
+          .filter(Boolean);
+
+        parts.forEach((part) => {
+          const anchorMatch = part.match(/<a\s+[^>]*href=["']([^"']+)["'][^>]*>([\s\S]*?)<\/a>/i);
+          if (anchorMatch) {
+            const href = anchorMatch[1].trim();
+            const label = anchorMatch[2].replace(/<[^>]+>/g, '').trim();
+            if (/^mailto:/i.test(href) || label.includes('@')) {
+              result.header.emailHref = href;
+              result.header.email = label;
+            } else if (/linkedin/i.test(href) || /linkedin/i.test(label)) {
+              result.header.linkedinHref = href;
+              result.header.linkedin = label;
+            }
+          } else {
+            const cleanText = part.replace(/<[^>]+>/g, '').trim();
+            if (!cleanText) return;
+            // Detect phone vs "Location, Country"
+            if (/^[\d+().\-\s]{7,}$/.test(cleanText) && /\d{4,}/.test(cleanText)) {
+              result.header.phone = cleanText;
+            } else if (cleanText.includes(',') && !result.header.location) {
+              const lastComma = cleanText.lastIndexOf(',');
+              result.header.location = cleanText.slice(0, lastComma).trim();
+              result.header.country = cleanText.slice(lastComma + 1).trim();
+            } else if (!result.header.location) {
+              result.header.location = cleanText;
+            } else if (!result.header.phone) {
+              result.header.phone = cleanText;
+            }
+          }
+        });
+
+        workingMd = workingMd.slice(contactMatch.index + contactMatch[0].length).trim();
+      }
+
+      // 3. Extract unheaded summary before the first `## ` heading
+      const firstH2Idx = workingMd.search(/^##\s+/m);
+      let sectionsMd = '';
+      if (firstH2Idx === -1) {
+        result.summary = workingMd.trim();
+        return result;
+      } else {
+        result.summary = workingMd.slice(0, firstH2Idx).trim();
+        sectionsMd = workingMd.slice(firstH2Idx);
+      }
+
+      // 4. Split remaining content by `## Section`
+      const lines = sectionsMd.split('\n');
+      let currentSection = '';
+      let currentItem = null;
+
+      function flushCurrentItem() {
+        if (!currentItem) return;
+        if (currentSection === 'experience') {
+          result.experience.push(currentItem);
+        } else if (currentSection === 'projects') {
+          result.projects.push(currentItem);
+        }
+        currentItem = null;
+      }
+
+      for (let i = 0; i < lines.length; i++) {
+        const line = lines[i];
+        const trimmed = line.trim();
+
+        // Check `## Section`
+        const h2Match = trimmed.match(/^##\s+(.+)$/);
+        if (h2Match) {
+          flushCurrentItem();
+          const secName = h2Match[1].trim().toLowerCase();
+          if (secName.startsWith('experience')) {
+            currentSection = 'experience';
+          } else if (secName.startsWith('project')) {
+            currentSection = 'projects';
+          } else if (secName.startsWith('education')) {
+            currentSection = 'education';
+          } else if (secName.startsWith('summary')) {
+            currentSection = 'summary';
+          } else {
+            currentSection = secName;
+          }
+          continue;
+        }
+
+        if (!trimmed) continue;
+
+        if (currentSection === 'summary') {
+          result.summary = result.summary ? result.summary + '\n' + trimmed : trimmed;
+        } else if (currentSection === 'experience') {
+          // ### **Role** | **Company Name, Location** | *Mo YYYY - Mo YYYY*
+          const expHeaderMatch = trimmed.match(
+            /^###\s+\*{0,2}(.+?)\*{0,2}\s*\|\s*\*{0,2}(.+?)\*{0,2}\s*\|\s*\*{0,2}(.+?)\*{0,2}$/
+          );
+          if (expHeaderMatch) {
+            flushCurrentItem();
+            const role = expHeaderMatch[1].trim();
+            const companyAndLoc = expHeaderMatch[2].trim();
+            const period = expHeaderMatch[3].trim();
+
+            let company = companyAndLoc;
+            let location = '';
+            const firstComma = companyAndLoc.indexOf(',');
+            if (firstComma !== -1) {
+              company = companyAndLoc.slice(0, firstComma).trim();
+              location = companyAndLoc.slice(firstComma + 1).trim();
+            }
+
+            currentItem = {
+              role,
+              company,
+              location,
+              period,
+              bullets: [],
+            };
+          } else if (/^[-*]\s+/.test(trimmed) && currentItem) {
+            currentItem.bullets.push(trimmed.replace(/^[-*]\s+/, '').trim());
+          }
+        } else if (currentSection === 'projects') {
+          // ### [**Project Name 1**](link) | *Mo YYYY - Mo YYYY* OR ### **Project Name 2** | *Mo YYYY - Mo YYYY*
+          const projHeaderMatch = trimmed.match(/^###\s+(.+?)\s*\|\s*\*{0,2}(.+?)\*{0,2}$/);
+          if (projHeaderMatch) {
+            flushCurrentItem();
+            const rawTitle = projHeaderMatch[1].trim();
+            const period = projHeaderMatch[2].trim();
+            let name = rawTitle;
+            let link = '';
+
+            const linkMatch = rawTitle.match(/^\[\*{0,2}(.+?)\*{0,2}\]\((.+?)\)$/);
+            if (linkMatch) {
+              name = linkMatch[1].trim();
+              link = linkMatch[2].trim();
+            } else {
+              name = rawTitle.replace(/^\*{1,2}|\*{1,2}$/g, '').trim();
+            }
+
+            currentItem = {
+              name,
+              link,
+              period,
+              bullets: [],
+            };
+          } else if (/^[-*]\s+/.test(trimmed) && currentItem) {
+            currentItem.bullets.push(trimmed.replace(/^[-*]\s+/, '').trim());
+          }
+        } else if (currentSection === 'education') {
+          // - **Level and Major** | University Name, Location | *Mo YYYY - Mo YYYY*
+          const eduMatch = trimmed.match(
+            /^[-*]\s+\*{0,2}(.+?)\*{0,2}\s*\|\s*\*{0,2}(.+?)\*{0,2}\s*\|\s*\*{0,2}(.+?)\*{0,2}$/
+          );
+          if (eduMatch) {
+            const degree = eduMatch[1].trim();
+            const uniAndLoc = eduMatch[2].trim();
+            const period = eduMatch[3].trim();
+
+            let university = uniAndLoc;
+            let location = '';
+            // Handle universities with commas in their name (e.g., "University of California, Berkeley, Berkeley, CA")
+            const commaParts = uniAndLoc.split(',').map((s) => s.trim());
+            if (commaParts.length >= 3 && commaParts[commaParts.length - 1].length <= 4) {
+              // Last two segments are City, State/Country
+              location = commaParts.slice(-2).join(', ');
+              university = commaParts.slice(0, -2).join(', ');
+            } else if (commaParts.length === 2) {
+              university = commaParts[0];
+              location = commaParts[1];
+            }
+
+            result.education.push({
+              degree,
+              university,
+              location,
+              period,
+              score: '',
+            });
+          } else if (/^Score or GPA:/i.test(trimmed) && result.education.length > 0) {
+            result.education[result.education.length - 1].score = trimmed
+              .replace(/^Score or GPA:\s*/i, '')
+              .trim();
+          }
+        }
+      }
+
+      flushCurrentItem();
+      return result;
+    }
+
+    // =========================================================================
+    // 6. PII & INSTITUTION REDACTION / RESTORATION ENGINE
+    // =========================================================================
+    function registerRedactionToken(token, realValue) {
+      if (!realValue) return '';
+      appState.redactionMap[token] = realValue;
+      appState.reverseMap[realValue] = token;
+      return token;
+    }
+
+    function redactResumeObject(parsed) {
+      appState.redactionMap = {};
+      appState.reverseMap = {};
+
+      const clone = JSON.parse(JSON.stringify(parsed));
+
+      // Redact Personal Header Fields
+      if (clone.header) {
+        if (clone.header.name) {
+          clone.header.name = registerRedactionToken('[REDACTED_NAME]', clone.header.name);
+        }
+        if (clone.header.location) {
+          clone.header.location = registerRedactionToken('[REDACTED_LOCATION]', clone.header.location);
+        }
+        if (clone.header.country) {
+          clone.header.country = registerRedactionToken('[REDACTED_COUNTRY]', clone.header.country);
+        }
+        if (clone.header.phone) {
+          clone.header.phone = registerRedactionToken('[REDACTED_PHONE]', clone.header.phone);
+        }
+        if (clone.header.email) {
+          registerRedactionToken('[REDACTED_EMAIL]', clone.header.email);
+          clone.header.email = '[REDACTED_EMAIL]';
+          if (clone.header.emailHref) {
+            clone.header.emailHref = 'mailto:[REDACTED_EMAIL]';
+          }
+        }
+        if (clone.header.linkedin) {
+          registerRedactionToken('[REDACTED_LINKEDIN]', clone.header.linkedin);
+          if (clone.header.linkedinHref) {
+            registerRedactionToken('[REDACTED_LINKEDIN_URL]', clone.header.linkedinHref);
+            clone.header.linkedinHref = 'https://[REDACTED_LINKEDIN]';
+          }
+          clone.header.linkedin = '[REDACTED_LINKEDIN]';
+        }
+      }
+
+      // Redact Company Names
+      let companyCounter = 1;
+      const companyLookup = {};
+      if (Array.isArray(clone.experience)) {
+        clone.experience.forEach((exp) => {
+          if (exp.company) {
+            if (!companyLookup[exp.company]) {
+              const token = `[REDACTED_COMPANY_${companyCounter++}]`;
+              companyLookup[exp.company] = registerRedactionToken(token, exp.company);
+            }
+            exp.company = companyLookup[exp.company];
+          }
+        });
+      }
+
+      // Redact University Names
+      let uniCounter = 1;
+      const uniLookup = {};
+      if (Array.isArray(clone.education)) {
+        clone.education.forEach((edu) => {
+          if (edu.university) {
+            if (!uniLookup[edu.university]) {
+              const token = `[REDACTED_UNIVERSITY_${uniCounter++}]`;
+              uniLookup[edu.university] = registerRedactionToken(token, edu.university);
+            }
+            edu.university = uniLookup[edu.university];
+          }
+        });
+      }
+
+      return clone;
+    }
+
+    function restoreStringTokens(str) {
+      if (typeof str !== 'string') return str;
+      let restored = str;
+      // Sort tokens longest-first to avoid partial replacement collisions
+      const tokens = Object.keys(appState.redactionMap).sort((a, b) => b.length - a.length);
+      tokens.forEach((token) => {
+        const realValue = appState.redactionMap[token];
+        restored = restored.split(token).join(realValue);
+      });
+      return restored;
+    }
+
+    function restoreResumeObject(obj) {
+      if (typeof obj === 'string') {
+        return restoreStringTokens(obj);
+      }
+      if (Array.isArray(obj)) {
+        return obj.map((item) => restoreResumeObject(item));
+      }
+      if (obj && typeof obj === 'object') {
+        const restoredObj = {};
+        Object.keys(obj).forEach((key) => {
+          restoredObj[key] = restoreResumeObject(obj[key]);
+        });
+        return restoredObj;
+      }
+      return obj;
+    }
+
+    // =========================================================================
+    // 7. JSON SCHEMA EXAMPLE GENERATOR
+    // =========================================================================
+    function buildJsonOutputSchemaExample() {
+      const schemaExample = {
+        header: {
+          name: '[REDACTED_NAME]',
+          location: '[REDACTED_LOCATION]',
+          country: '[REDACTED_COUNTRY]',
+          phone: '[REDACTED_PHONE]',
+          email: '[REDACTED_EMAIL]',
+          emailHref: 'mailto:[REDACTED_EMAIL]',
+          linkedin: '[REDACTED_LINKEDIN]',
+          linkedinHref: 'https://[REDACTED_LINKEDIN]',
+        },
+        summary: 'Tailored 2-3 sentence executive summary aligned to the target job description...',
+        experience: [
+          {
+            role: 'Role Title',
+            company: '[REDACTED_COMPANY_1]',
+            location: 'City, State',
+            period: 'Mo YYYY - Mo YYYY',
+            bullets: [
+              'Action-oriented bullet point 1 with existing factual metrics',
+              'Action-oriented bullet point 2 tailored to job requirements',
+            ],
+          },
+        ],
+        projects: [
+          {
+            name: 'Project Name 1',
+            link: 'https://project-link-if-present-or-empty-string',
+            period: 'Mo YYYY - Mo YYYY',
+            bullets: [
+              'Project situation, technical implementation, and quantified result',
+            ],
+          },
+        ],
+        education: [
+          {
+            degree: 'Level and Major',
+            university: '[REDACTED_UNIVERSITY_1]',
+            location: 'City, State',
+            period: 'Mo YYYY - Mo YYYY',
+            score: '3.92/4.0',
+          },
+        ],
+      };
+
+      return [
+        '',
+        '',
+        '### Required JSON Output Format Example (Follow this exact schema):',
+        '```json',
+        JSON.stringify(schemaExample, null, 2),
+        '```'
+      ].join('\n');
+    }
+
+    // =========================================================================
+    // 8. RECONSTRUCT JSON BACK TO EXACT MARKDOWN FORMAT
+    // =========================================================================
+    function serializeResumeToMarkdown(data) {
+      const lines = [];
+
+      // Top Header `# **Name**`
+      const h = data.header || {};
+      if (h.name) {
+        lines.push(`# **${h.name}**`);
+      }
+
+      // `<p class="contact">` block
+      const contactSegments = [];
+      const locCountry = [h.location, h.country].filter(Boolean).join(', ');
+      if (locCountry) contactSegments.push(locCountry);
+      if (h.phone) contactSegments.push(h.phone);
+      if (h.email) {
+        const href = h.emailHref && h.emailHref.includes('@') ? h.emailHref : `mailto:${h.email}`;
+        contactSegments.push(`<a href="${href}">${h.email}</a>`);
+      }
+      if (h.linkedin) {
+        const href =
+          h.linkedinHref && !h.linkedinHref.includes('[REDACTED')
+            ? h.linkedinHref
+            : h.linkedin.startsWith('http')
+            ? h.linkedin
+            : `https://www.${h.linkedin.replace(/^www\./, '')}`;
+        contactSegments.push(`<a href="${href}">${h.linkedin}</a>`);
+      }
+
+      if (contactSegments.length > 0) {
+        lines.push('<p class="contact">');
+        lines.push(contactSegments.join('\n|\n'));
+        lines.push('</p>');
+        lines.push('');
+      }
+
+      // Unheaded Summary
+      if (data.summary) {
+        lines.push(data.summary.trim());
+        lines.push('');
+      }
+
+      // `## Experience`
+      if (Array.isArray(data.experience) && data.experience.length > 0) {
+        lines.push('## Experience');
+        data.experience.forEach((exp) => {
+          const companyLoc = [exp.company, exp.location].filter(Boolean).join(', ');
+          lines.push(`### **${exp.role || ''}** | **${companyLoc}** | *${exp.period || ''}*`);
+          if (Array.isArray(exp.bullets)) {
+            exp.bullets.forEach((b) => {
+              lines.push(`- ${b}`);
+            });
+          }
+          lines.push('');
+        });
+      }
+
+      // `## Projects`
+      if (Array.isArray(data.projects) && data.projects.length > 0) {
+        lines.push('## Projects');
+        data.projects.forEach((proj) => {
+          const titlePart = proj.link
+            ? `[**${proj.name || ''}**](${proj.link})`
+            : `**${proj.name || ''}**`;
+          lines.push(`### ${titlePart} | *${proj.period || ''}*`);
+          if (Array.isArray(proj.bullets)) {
+            proj.bullets.forEach((b) => {
+              lines.push(`- ${b}`);
+            });
+          }
+          lines.push('');
+        });
+      }
+
+      // `## Education`
+      if (Array.isArray(data.education) && data.education.length > 0) {
+        lines.push('## Education');
+        data.education.forEach((edu) => {
+          const uniLoc = [edu.university, edu.location].filter(Boolean).join(', ');
+          lines.push(`- **${edu.degree || ''}** | ${uniLoc} | *${edu.period || ''}*`);
+          if (edu.score) {
+            lines.push(`Score or GPA: ${edu.score}`);
+          }
+        });
+        lines.push('');
+      }
+
+      return lines.join('\n').trim();
+    }
+
+    // =========================================================================
+    // 9. SELF-CONTAINED MARKDOWN-TO-HTML PREVIEW RENDERER
+    // =========================================================================
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function formatInlineMarkdown(text) {
+      let escaped = escapeHtml(text);
+      // Links: [text](url)
+      escaped = escaped.replace(
+        /\[([^\]]+)\]\(([^)]+)\)/g,
+        '<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>'
+      );
+      // Bold: **text**
+      escaped = escaped.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+      // Italic: *text*
+      escaped = escaped.replace(/\*([^*]+)\*/g, '<em>$1</em>');
+      return escaped;
+    }
+
+    function renderMarkdownToHtml(md) {
+      let content = (md || '').replace(/\r\n/g, '\n');
+      const htmlParts = [];
+
+      // Preserve `<p class="contact">...</p>` safely
+      const contactBlockRegex = /<p\s+class=["']contact["'][^>]*>([\s\S]*?)<\/p>/i;
+      const contactMatch = content.match(contactBlockRegex);
+      let contactHtmlPlaceholder = '';
+      if (contactMatch) {
+        const cleanedContactInner = contactMatch[1]
+          .split('\n')
+          .map((l) => l.trim())
+          .filter(Boolean)
+          .join(' ');
+        contactHtmlPlaceholder = `<p class="contact">${cleanedContactInner}</p>`;
+        content = content.replace(contactBlockRegex, '@@CONTACT_BLOCK@@');
+      }
+
+      const lines = content.split('\n');
+      let inList = false;
+
+      function closeListIfOpen() {
+        if (inList) {
+          htmlParts.push('</ul>');
+          inList = false;
+        }
+      }
+
+      for (let i = 0; i < lines.length; i++) {
+        const trimmed = lines[i].trim();
+        if (!trimmed) {
+          closeListIfOpen();
+          continue;
+        }
+
+        if (trimmed === '@@CONTACT_BLOCK@@') {
+          closeListIfOpen();
+          htmlParts.push(contactHtmlPlaceholder);
+          continue;
+        }
+
+        if (trimmed.startsWith('# ')) {
+          closeListIfOpen();
+          htmlParts.push(`<h1>${formatInlineMarkdown(trimmed.slice(2))}</h1>`);
+        } else if (trimmed.startsWith('## ')) {
+          closeListIfOpen();
+          htmlParts.push(`<h2>${formatInlineMarkdown(trimmed.slice(3))}</h2>`);
+        } else if (trimmed.startsWith('### ')) {
+          closeListIfOpen();
+          htmlParts.push(`<h3>${formatInlineMarkdown(trimmed.slice(4))}</h3>`);
+        } else if (/^[-*]\s+/.test(trimmed)) {
+          if (!inList) {
+            htmlParts.push('<ul>');
+            inList = true;
+          }
+          htmlParts.push(`<li>${formatInlineMarkdown(trimmed.replace(/^[-*]\s+/, ''))}</li>`);
+        } else {
+          closeListIfOpen();
+          htmlParts.push(`<p>${formatInlineMarkdown(trimmed)}</p>`);
+        }
+      }
+
+      closeListIfOpen();
+      return htmlParts.join('\n');
+    }
+
+    // =========================================================================
+    // 10. TOAST & CLIPBOARD UTILITIES
+    // =========================================================================
+    let toastTimer = null;
+
+    function showToast(message, isError = false) {
+      const toast = document.getElementById('toast');
+      const toastInner = document.getElementById('toastInner');
+      const toastIcon = document.getElementById('toastIcon');
+      const toastMessage = document.getElementById('toastMessage');
+
+      toastMessage.textContent = message;
+      toastIcon.textContent = isError ? '!' : '✓';
+      toastInner.className = isError
+        ? 'flex items-center gap-2.5 px-4 py-3 rounded-xl shadow-lg bg-rose-600 text-white text-sm font-medium border border-rose-500'
+        : 'flex items-center gap-2.5 px-4 py-3 rounded-xl shadow-lg bg-slate-900 dark:bg-slate-800 text-white text-sm font-medium border border-slate-700/60';
+
+      toast.classList.remove('hidden');
+      requestAnimationFrame(() => {
+        toast.classList.remove('translate-y-2', 'opacity-0');
+      });
+
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.add('translate-y-2', 'opacity-0');
+        setTimeout(() => toast.classList.add('hidden'), 300);
+      }, 3000);
+    }
+
+    function copyTextToClipboard(text, successMsg) {
+      const tempTextarea = document.createElement('textarea');
+      tempTextarea.value = text;
+      tempTextarea.style.position = 'fixed';
+      tempTextarea.style.opacity = '0';
+      document.body.appendChild(tempTextarea);
+      tempTextarea.select();
+      try {
+        document.execCommand('copy');
+        showToast(successMsg);
+      } catch (err) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(() => showToast(successMsg));
+        } else {
+          showToast('Unable to copy automatically; please copy manually.', true);
+        }
+      } finally {
+        document.body.removeChild(tempTextarea);
+      }
+    }
+
+    // =========================================================================
+    // 11. UI EVENT HANDLERS & WORKFLOW ORCHESTRATION
     // =========================================================================
     const jobDescriptionInput = document.getElementById('jobDescriptionInput');
     const resumeMarkdownInput = document.getElementById('resumeMarkdownInput');
+    const loadSampleBtn = document.getElementById('loadSampleBtn');
     const renderPromptBtn = document.getElementById('renderPromptBtn');
     const renderedPromptSection = document.getElementById('renderedPromptSection');
     const renderedPromptOutput = document.getElementById('renderedPromptOutput');
@@ -467,7 +1190,14 @@ Tailor the candidate's redacted resume inventory to align tightly with the targe
     const step2Badge = document.getElementById('step2Badge');
     const step3Badge = document.getElementById('step3Badge');
 
-    // Reset All inputs and workflow panels
+    // Load Sample Data using the NEW Resume Markdown Format
+    loadSampleBtn.addEventListener('click', () => {
+      jobDescriptionInput.value = SAMPLE_JOB_DESCRIPTION;
+      resumeMarkdownInput.value = SAMPLE_RESUME_MARKDOWN;
+      showToast('Loaded sample Job Description & updated Resume Inventory!');
+    });
+
+    // Clear All inputs and workflow panels
     resetAllBtn.addEventListener('click', () => {
       jobDescriptionInput.value = '';
       resumeMarkdownInput.value = '';
@@ -493,7 +1223,7 @@ Tailor the candidate's redacted resume inventory to align tightly with the targe
       showToast('All fields and outputs cleared');
     });
 
-    // Step 1 -> Step 2: Parse MD, Redact, and Render Prompt
+    // Step 1 -> Step 2: Parse MD, Redact PII + Institutions, and Render Prompt
     renderPromptBtn.addEventListener('click', () => {
       const jdText = jobDescriptionInput.value.trim();
       const mdText = resumeMarkdownInput.value.trim();
@@ -507,12 +1237,12 @@ Tailor the candidate's redacted resume inventory to align tightly with the targe
       const parsedResume = parseResumeMarkdown(mdText);
       const redactedResume = redactResumeObject(parsedResume);
 
-      // Render Redaction Badges
+      // Render Redaction Vault Badges
       redactionBadges.innerHTML = '';
       const entries = Object.entries(appState.redactionMap);
       if (entries.length === 0) {
         redactionBadges.innerHTML =
-          '<span class="text-xs text-amber-800 dark:text-amber-300 italic">No company or university names detected in Experience or Education headers.</span>';
+          '<span class="text-xs text-amber-800 dark:text-amber-300 italic">No personal identifiers, companies, or universities detected.</span>';
       } else {
         entries.forEach(([token, realName]) => {
           const badge = document.createElement('span');
@@ -554,7 +1284,7 @@ Tailor the candidate's redacted resume inventory to align tightly with the targe
         'w-7 h-7 rounded-full bg-indigo-600 text-white text-xs font-bold flex items-center justify-center shrink-0';
 
       renderedPromptSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      showToast('Prompt rendered with redacted institution names!');
+      showToast('Prompt rendered with redacted personal & institution details!');
     });
 
     // Step 2 -> Step 3: Copy Rendered Prompt & Unlock Step 3
@@ -612,7 +1342,7 @@ Tailor the candidate's redacted resume inventory to align tightly with the targe
       // Support either top-level resume schema or wrapped { resume_inventory: {...} } / { resume: {...} }
       const resumePayload = parsedAiJson.resume_inventory || parsedAiJson.resume || parsedAiJson;
 
-      // Restore redacted Company & University names
+      // Restore redacted PII, Company & University names
       const unredactedResume = restoreResumeObject(resumePayload);
 
       // Convert back into original Markdown structure
@@ -624,7 +1354,7 @@ Tailor the candidate's redacted resume inventory to align tightly with the targe
 
       finalOutputGrid.classList.remove('hidden');
       finalOutputGrid.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      showToast('Resume reconstructed & institution names restored!');
+      showToast('Resume reconstructed & all redacted details restored!');
     });
 
     // Copy Raw Markdown Output
