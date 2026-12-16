@@ -726,8 +726,8 @@
         '- Built a cross-platform frame-timing overlay and input-to-photon latency diagnostic utility used across 4 student game showcase teams.',
         '',
         '## Education',
-        '- **B.Eng. in Game Engineering & Interactive Media** | Millennium Science School, Kivotos | *Apr 2021 - Mar 2025*',
-        '  Score or GPA: 3.85/4.00'
+        '- **B.Eng. in Game Engineering & Interactive Media** | Millennium Science School, Kivotos | *Apr 2021 - Mar 2025*\\',
+        '  GPA: 3.85/4.00'
       ].join('\n');
 
       // =========================================================================
@@ -743,6 +743,7 @@
           projects: [],
           education: [],
         },
+        educationLabels: [],
         projectLinks: [],
         companyToToken: {},
         tokenToCompany: {},
@@ -912,7 +913,10 @@
               const parts = eduLine.split('|').map((p) => p.trim());
               const degree = (parts[0] || '').replace(/^\*\*|\*\*$/g, '').trim();
               const uniLocRaw = (parts[1] || '').trim();
-              const dates = (parts[2] || '').replace(/^\*|\*$/g, '').trim();
+              const dates = (parts[2] || '')
+                .replace(/\\+$/, '')
+                .replace(/^\*|\*$/g, '')
+                .trim();
 
               let university = uniLocRaw;
               let location = '';
@@ -927,12 +931,16 @@
                 university,
                 location,
                 dates,
+                gpaLabel: 'GPA',
                 gpa: '',
               });
-            } else if (/^Score or GPA:/i.test(trimmed) && parsed.education.length > 0) {
-              parsed.education[parsed.education.length - 1].gpa = trimmed
-                .replace(/^Score or GPA:\s*/i, '')
-                .trim();
+            } else if (/^(Score or GPA|GPA|Score)\s*:/i.test(trimmed) && parsed.education.length > 0) {
+              const match = trimmed.match(/^(Score or GPA|GPA|Score)\s*:\s*(.+)$/i);
+              if (match) {
+                const lastEdu = parsed.education[parsed.education.length - 1];
+                lastEdu.gpaLabel = match[1].trim();
+                lastEdu.gpa = match[2].trim();
+              }
             }
           }
         }
@@ -951,6 +959,7 @@
             projects: [],
             education: [],
           },
+          educationLabels: [],
           projectLinks: [],
           companyToToken: {},
           tokenToCompany: {},
@@ -1046,14 +1055,18 @@
 
         const redactedEducation = parsedResume.education.map((edu, idx) => {
           localVault.dates.education[idx] = edu.dates || '';
+          localVault.educationLabels[idx] = edu.gpaLabel || 'GPA';
           const universityToken = getUniversityToken(edu.university);
           const locationToken = getLocationToken(edu.location);
-          return {
+          const entry = {
             degree: edu.degree,
             university: universityToken,
             location: locationToken,
-            gpa: edu.gpa || '',
           };
+          if (edu.gpa) {
+            entry.gpa = edu.gpa;
+          }
+          return entry;
         });
 
         // Apply free-text scrubbing after all tokens are registered
@@ -1116,7 +1129,10 @@
             degree: unredactTokens(edu.degree || ''),
             university: unredactTokens(edu.university || ''),
             location: unredactTokens(edu.location || ''),
-            dates: edu.dates ? unredactTokens(edu.dates) : localVault.dates.education[idx] || '',
+            dates: edu.dates
+              ? unredactTokens(edu.dates).replace(/\\+$/, '').replace(/^\*|\*$/g, '').trim()
+              : localVault.dates.education[idx] || '',
+            gpaLabel: edu.gpaLabel || localVault.educationLabels[idx] || 'GPA',
             gpa: unredactTokens(edu.gpa || ''),
           })),
         };
@@ -1177,9 +1193,12 @@
             const parts = [`**${edu.degree}**`];
             if (uniLoc) parts.push(uniLoc);
             if (edu.dates) parts.push(`*${edu.dates}*`);
-            out.push(`- ${parts.join(' | ')}`);
-            if (edu.gpa) {
-              out.push(`  Score or GPA: ${edu.gpa}`);
+            const hasGpa = Boolean(edu.gpa && String(edu.gpa).trim());
+            const lineEnding = hasGpa ? '\\' : '';
+            out.push(`- ${parts.join(' | ')}${lineEnding}`);
+            if (hasGpa) {
+              const label = edu.gpaLabel || 'GPA';
+              out.push(`  ${label}: ${edu.gpa}`);
             }
           });
         }
@@ -1188,7 +1207,7 @@
       }
 
       function formatInlineMarkdown(text) {
-        let html = escapeHtml(text);
+        let html = escapeHtml(String(text || '').replace(/\\+$/, ''));
         // Markdown links [text](url)
         html = html.replace(/\[([^\]]+)\]\(([^)]+)\)/g, (_, label, url) => {
           return `<a href="${escapeHtml(url)}">${label}</a>`;
