@@ -1,1554 +1,1811 @@
 <!DOCTYPE html>
 <html lang="en">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>vibeResume LITE</title>
-  <!-- Tailwind CSS via CDN -->
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script>
-    tailwind.config = {
-      darkMode: 'class',
-    };
-  </script>
-  <script>
-    // Apply saved or system theme immediately to prevent flash
-    (function () {
-      const savedTheme = localStorage.getItem('resumePromptTheme');
-      const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
-      if (savedTheme === 'dark' || (!savedTheme && prefersDark)) {
-        document.documentElement.classList.add('dark');
-      } else {
-        document.documentElement.classList.remove('dark');
-      }
-    })();
-  </script>
-  <style>
-    /* Dynamic Resume Preview Typography & Plain Hyperlink Styling */
-    .resume-preview {
-      --resume-font-size: 10.5pt;
-      font-size: var(--resume-font-size);
-      line-height: 1.45;
-      color: #0f172a;
-      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-    }
-    html.dark .resume-preview {
-      color: #f1f5f9;
-    }
-
-    .resume-preview h1 {
-      font-size: 1.55em;
-      font-weight: 800;
-      text-align: center;
-      color: #0f172a;
-      margin: 0 0 0.25em 0;
-      letter-spacing: -0.01em;
-    }
-    html.dark .resume-preview h1 {
-      color: #f8fafc;
-    }
-
-    .resume-preview p.contact {
-      text-align: center;
-      font-size: 0.88em;
-      color: #334155;
-      margin: 0 0 0.9em 0;
-      padding-bottom: 0.65em;
-      border-bottom: 1px solid #cbd5e1;
-    }
-    html.dark .resume-preview p.contact {
-      color: #cbd5e1;
-      border-bottom-color: #334155;
-    }
-
-    .resume-preview h2 {
-      font-size: 1.05em;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-      color: #0f172a;
-      border-bottom: 1.5px solid #94a3b8;
-      padding-bottom: 0.2em;
-      margin: 1em 0 0.5em 0;
-    }
-    html.dark .resume-preview h2 {
-      color: #f8fafc;
-      border-bottom-color: #475569;
-    }
-
-    .resume-preview h3 {
-      font-size: 0.98em;
-      font-weight: 600;
-      color: #0f172a;
-      margin: 0.65em 0 0.2em 0;
-    }
-    html.dark .resume-preview h3 {
-      color: #f8fafc;
-    }
-
-    .resume-preview p {
-      font-size: 0.94em;
-      line-height: 1.48;
-      color: #1e293b;
-      margin: 0 0 0.45em 0;
-    }
-    html.dark .resume-preview p {
-      color: #e2e8f0;
-    }
-
-    .resume-preview ul {
-      list-style-type: disc;
-      padding-left: 1.25em;
-      margin: 0.2em 0 0.45em 0;
-      font-size: 0.93em;
-      color: #1e293b;
-    }
-    html.dark .resume-preview ul {
-      color: #e2e8f0;
-    }
-
-    .resume-preview li {
-      margin-bottom: 0.18em;
-      line-height: 1.45;
-    }
-
-    /* Plain hyperlink formatting in preview */
-    .resume-preview a,
-    .resume-preview a:visited,
-    .resume-preview a:hover {
-      color: inherit !important;
-      text-decoration: none !important;
-      font-weight: inherit !important;
-      pointer-events: none;
-    }
-
-    .resume-preview em {
-      color: #334155;
-      font-style: italic;
-    }
-    html.dark .resume-preview em {
-      color: #cbd5e1;
-    }
-
-    /* Narrow Margin (1cm) Print / PDF Export Rules */
-    @page {
-      size: A4;
-      margin: 1cm;
-    }
-
-    @media print {
-      html,
-      body {
-        background: #ffffff !important;
-        color: #000000 !important;
-        margin: 0 !important;
-        padding: 0 !important;
-        width: 100% !important;
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>vibeResume LITE</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = {
+        darkMode: 'class',
+        theme: {
+          extend: {
+            fontFamily: {
+              sans: ['Inter', 'ui-sans-serif', 'system-ui', '-apple-system', 'sans-serif'],
+              mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'Menlo', 'Monaco', 'Consolas', 'monospace'],
+            },
+          },
+        },
+      };
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+    <script>
+      (function () {
+        try {
+          const savedTheme = localStorage.getItem('resume_redactor_theme');
+          const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+          if (savedTheme === 'dark' || (!savedTheme && prefersDark)) {
+            document.documentElement.classList.add('dark');
+          } else {
+            document.documentElement.classList.remove('dark');
+          }
+        } catch (e) {}
+      })();
+    </script>
+    <style>
+      /* Resume Preview & Print Styling */
+      .resume-preview {
+        --resume-font-size: 10.5pt;
+        font-size: var(--resume-font-size);
+        line-height: 1.42;
+        color: #0f172a;
       }
 
-      /* Hide all UI elements except the rendered resume container */
-      body * {
-        visibility: hidden;
+      html.dark .resume-preview {
+        color: #f1f5f9;
       }
 
-      #printableResumeArea,
-      #printableResumeArea * {
-        visibility: visible !important;
+      .resume-preview h1 {
+        font-size: 1.85em;
+        font-weight: 700;
+        text-align: center;
+        letter-spacing: -0.02em;
+        margin-bottom: 0.25em;
+        line-height: 1.2;
       }
 
-      #printableResumeArea {
-        position: absolute !important;
-        left: 0 !important;
-        top: 0 !important;
-        width: 100% !important;
-        max-height: none !important;
-        overflow: visible !important;
-        background: #ffffff !important;
-        color: #000000 !important;
-        border: none !important;
-        box-shadow: none !important;
-        padding: 0 !important;
-        margin: 0 !important;
+      .resume-preview p.contact {
+        text-align: center;
+        font-size: 0.92em;
+        color: #475569;
+        margin-bottom: 1em;
+        padding-bottom: 0.65em;
+        border-bottom: 1px solid #cbd5e1;
       }
 
-      #printableResumeArea h1,
-      #printableResumeArea h2,
-      #printableResumeArea h3,
-      #printableResumeArea p,
-      #printableResumeArea li,
-      #printableResumeArea em,
-      #printableResumeArea strong {
-        color: #000000 !important;
+      html.dark .resume-preview p.contact {
+        color: #94a3b8;
+        border-bottom-color: #334155;
       }
 
-      #printableResumeArea p.contact {
-        border-bottom-color: #94a3b8 !important;
+      .resume-preview p {
+        margin-bottom: 0.65em;
       }
 
-      #printableResumeArea h2 {
-        border-bottom-color: #475569 !important;
+      .resume-preview h2 {
+        font-size: 1.12em;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        border-bottom: 1.5px solid #334155;
+        padding-bottom: 0.18em;
+        margin-top: 1.05em;
+        margin-bottom: 0.55em;
       }
 
-      #printableResumeArea a {
+      html.dark .resume-preview h2 {
+        border-bottom-color: #64748b;
+      }
+
+      .resume-preview h3 {
+        font-size: 1em;
+        font-weight: 600;
+        margin-top: 0.65em;
+        margin-bottom: 0.25em;
+      }
+
+      .resume-preview ul {
+        list-style-type: disc;
+        padding-left: 1.35em;
+        margin-bottom: 0.55em;
+      }
+
+      .resume-preview li {
+        margin-bottom: 0.22em;
+      }
+
+      /* Plain hyperlink formatting in preview */
+      .resume-preview a,
+      .resume-preview a:visited,
+      .resume-preview a:hover {
         color: inherit !important;
         text-decoration: none !important;
         font-weight: inherit !important;
+        pointer-events: none;
       }
-    }
-  </style>
-</head>
-<body class="bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 font-sans antialiased min-h-screen transition-colors duration-200">
-  <!-- Toast Notification Banner -->
-  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden transform transition-all duration-300 translate-y-2 opacity-0">
-    <div id="toastInner" class="flex items-center gap-2.5 px-4 py-3 rounded-xl shadow-lg bg-slate-900 dark:bg-slate-800 text-white text-sm font-medium border border-slate-700/60">
-      <span id="toastIcon">✓</span>
-      <span id="toastMessage">Action completed</span>
-    </div>
-  </div>
 
-  <!-- Header -->
-  <header class="bg-white/95 dark:bg-slate-900/95 backdrop-blur border-b border-slate-200 dark:border-slate-800 sticky top-0 z-30 transition-colors duration-200">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-      <div>
-        <div class="flex items-center gap-2.5">
-          <span class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-indigo-600 text-white font-bold text-sm shadow-sm">
-            vR
-          </span>
-          <h1 id="headerAppTitle" class="text-lg sm:text-xl font-bold text-slate-900 dark:text-white tracking-tight">
-            vibeResume LITE
-          </h1>
-        </div>
-        <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-0.5">
-          Zero-hallucination prompt redactor &amp; resume reconstructor with narrow-margin PDF export.
-        </p>
-      </div>
-      <div class="flex flex-wrap items-center gap-2">
-        <button
-          id="loadSampleBtn"
-          type="button"
-          class="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs sm:text-sm font-medium rounded-lg border border-indigo-200 dark:border-indigo-800/80 bg-indigo-50/80 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 hover:bg-indigo-100 dark:hover:bg-indigo-900/60 transition cursor-pointer"
-        >
-          Load Sample Data
-        </button>
-        <button
-          id="themeToggleBtn"
-          type="button"
-          aria-label="Toggle Dark Mode"
-          class="inline-flex items-center gap-2 px-3.5 py-2 text-xs sm:text-sm font-medium rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700/80 transition cursor-pointer"
-        >
-          <svg class="w-4 h-4 hidden dark:block text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
-          </svg>
-          <svg class="w-4 h-4 block dark:hidden text-slate-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
-          </svg>
-          <span id="themeToggleLabel">Dark Mode</span>
-        </button>
-        <button
-          id="resetAllBtn"
-          type="button"
-          class="px-3.5 py-2 text-xs sm:text-sm font-medium rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-800/70 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition cursor-pointer"
-        >
-          Clear
-        </button>
+      .resume-preview em {
+        color: #334155;
+        font-style: italic;
+      }
+
+      html.dark .resume-preview em {
+        color: #cbd5e1;
+      }
+
+      .resume-preview li,
+      .resume-preview h3 {
+        break-inside: avoid;
+        page-break-inside: avoid;
+      }
+
+      /* Narrow Margin (1cm) Print / PDF Export Rules (Zero Extra Blank Pages) */
+      @page {
+        size: A4;
+        margin: 1cm;
+      }
+
+      @media print {
+        html,
+        body {
+          background: #ffffff !important;
+          color: #000000 !important;
+          margin: 0 !important;
+          padding: 0 !important;
+          width: 100% !important;
+          height: auto !important;
+          min-height: 0 !important;
+          overflow: visible !important;
+        }
+
+        /* Hide all top-level app chrome and non-print UI cleanly */
+        header,
+        main,
+        #toast,
+        #promptTemplateModal {
+          display: none !important;
+        }
+
+        /* Dedicated print root flows naturally from top-left with zero blank pages */
+        #print-root {
+          display: block !important;
+          position: static !important;
+          width: 100% !important;
+          height: auto !important;
+          min-height: 0 !important;
+          margin: 0 !important;
+          padding: 0 !important;
+          overflow: visible !important;
+          transform: none !important;
+          background: #ffffff !important;
+          color: #000000 !important;
+        }
+
+        #print-root * {
+          transform: none !important;
+          max-height: none !important;
+          overflow: visible !important;
+        }
+
+        #print-root h1,
+        #print-root h2,
+        #print-root h3,
+        #print-root p,
+        #print-root li,
+        #print-root em,
+        #print-root strong {
+          color: #000000 !important;
+          break-after: auto;
+          page-break-after: auto;
+        }
+
+        #print-root h2,
+        #print-root h3,
+        #print-root li {
+          break-inside: avoid;
+          page-break-inside: avoid;
+        }
+
+        #print-root p.contact {
+          border-bottom-color: #94a3b8 !important;
+        }
+
+        #print-root h2 {
+          border-bottom-color: #475569 !important;
+        }
+
+        #print-root a {
+          color: inherit !important;
+          text-decoration: none !important;
+          font-weight: inherit !important;
+        }
+      }
+    </style>
+  </head>
+  <body class="bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 font-sans antialiased min-h-screen transition-colors duration-200">
+    <!-- Dedicated Print Container (Hidden on screen, visible & naturally paginated in print) -->
+    <div id="print-root" class="hidden print:block resume-preview"></div>
+
+    <!-- Toast Notification Banner -->
+    <div id="toast" class="fixed bottom-5 right-5 z-50 hidden transform transition-all duration-300 translate-y-2 opacity-0">
+      <div id="toastInner" class="bg-slate-900 dark:bg-slate-800 text-white px-4 py-3 rounded-xl shadow-lg border border-slate-700 flex items-center gap-2.5 text-sm font-medium">
+        <span id="toastIcon" class="text-emerald-400 font-bold">&#10003;</span>
+        <span id="toastMessage">Action completed</span>
       </div>
     </div>
-  </header>
 
-  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-8">
-    <!-- Step Progress Indicator -->
-    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 bg-white dark:bg-slate-900 p-3.5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm transition-colors">
-      <div class="flex items-center gap-3 px-3 py-2 rounded-xl bg-indigo-50/70 dark:bg-indigo-950/50 border border-indigo-100 dark:border-indigo-900/70">
-        <span class="w-7 h-7 rounded-full bg-indigo-600 text-white text-xs font-bold flex items-center justify-center shrink-0">1</span>
+    <!-- Sticky Header -->
+    <header class="sticky top-0 z-30 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border-b border-slate-200 dark:border-slate-800">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex flex-wrap items-center justify-between gap-3">
         <div>
-          <p class="text-xs font-semibold text-indigo-950 dark:text-indigo-200">Input &amp; Redact</p>
-          <p class="text-[11px] text-indigo-700 dark:text-indigo-400">Job Description &amp; MD Inventory</p>
-        </div>
-      </div>
-      <div id="step2Badge" class="flex items-center gap-3 px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200/80 dark:border-slate-800">
-        <span class="w-7 h-7 rounded-full bg-slate-300 dark:bg-slate-700 text-slate-700 dark:text-slate-300 text-xs font-bold flex items-center justify-center shrink-0">2</span>
-        <div>
-          <p class="text-xs font-semibold text-slate-700 dark:text-slate-300">Render &amp; Copy Prompt</p>
-          <p class="text-[11px] text-slate-500 dark:text-slate-400">Strips PII, dates &amp; project links</p>
-        </div>
-      </div>
-      <div id="step3Badge" class="flex items-center gap-3 px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200/80 dark:border-slate-800">
-        <span class="w-7 h-7 rounded-full bg-slate-300 dark:bg-slate-700 text-slate-700 dark:text-slate-300 text-xs font-bold flex items-center justify-center shrink-0">3</span>
-        <div>
-          <p class="text-xs font-semibold text-slate-700 dark:text-slate-300">Paste JSON &amp; Reconstruct</p>
-          <p class="text-[11px] text-slate-500 dark:text-slate-400">Tabbed preview, raw MD &amp; PDF</p>
-        </div>
-      </div>
-    </div>
-
-    <!-- STEP 1: Side-by-Side Inputs -->
-    <section class="space-y-6">
-      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <!-- Target Job Description Input -->
-        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm p-5 sm:p-6 flex flex-col transition-colors">
-          <div class="flex items-center justify-between mb-2">
-            <label for="jobDescriptionInput" class="text-sm font-semibold text-slate-800 dark:text-slate-100 flex items-center gap-2">
-              <span class="w-2 h-2 rounded-full bg-indigo-500"></span>
-              Target Job Description
-            </label>
-            <span class="text-xs text-slate-400 dark:text-slate-500 font-mono">{{job_description}}</span>
+          <div class="flex items-center gap-2.5">
+            <span class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-indigo-600 text-white font-bold text-sm shadow-sm">
+              vR
+            </span>
+            <h1 id="headerAppTitle" class="text-lg sm:text-xl font-bold tracking-tight text-slate-900 dark:text-white">
+              vibeResume LITE
+            </h1>
           </div>
-          <p class="text-xs text-slate-500 dark:text-slate-400 mb-3">
-            Paste the target job posting requirements, responsibilities, and desired skills.
+          <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-0.5">
+            Zero-hallucination prompt redactor &amp; resume reconstructor with narrow-margin PDF export.
           </p>
-          <textarea
-            id="jobDescriptionInput"
-            rows="16"
-            placeholder="Paste the target job description here..."
-            class="w-full flex-1 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-950/70 p-3.5 text-sm text-slate-800 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:bg-white dark:focus:bg-slate-950 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 outline-none transition resize-y"
-          ></textarea>
         </div>
 
-        <!-- Resume Inventory (Markdown) Input (Empty by default with format placeholder) -->
-        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm p-5 sm:p-6 flex flex-col transition-colors">
-          <div class="flex items-center justify-between mb-2">
-            <label for="resumeMarkdownInput" class="text-sm font-semibold text-slate-800 dark:text-slate-100 flex items-center gap-2">
-              <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
-              Resume Inventory (Markdown)
-            </label>
-            <span class="text-xs font-mono text-slate-400 dark:text-slate-500">{{resume_inventory}}</span>
+        <div class="flex flex-wrap items-center gap-2">
+          <button
+            id="openPromptTemplateBtn"
+            type="button"
+            class="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs sm:text-sm font-medium rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700/80 transition cursor-pointer"
+          >
+            <svg class="w-4 h-4 text-indigo-600 dark:text-indigo-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+            </svg>
+            <span>Prompt Template</span>
+            <span id="customTemplateBadge" class="hidden px-1.5 py-0.5 text-[10px] font-semibold rounded bg-indigo-100 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300">
+              Modified
+            </span>
+          </button>
+
+          <button
+            id="loadSampleBtn"
+            type="button"
+            class="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs sm:text-sm font-medium rounded-lg border border-indigo-200 dark:border-indigo-800/80 bg-indigo-50/80 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 hover:bg-indigo-100 dark:hover:bg-indigo-900/60 transition cursor-pointer"
+          >
+            Load Sample Data
+          </button>
+
+          <button
+            id="clearAllBtn"
+            type="button"
+            class="inline-flex items-center gap-1.5 px-3 py-2 text-xs sm:text-sm font-medium rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700 transition cursor-pointer"
+          >
+            Clear
+          </button>
+
+          <button
+            id="themeToggleBtn"
+            type="button"
+            aria-label="Toggle Dark Mode"
+            class="inline-flex items-center justify-center p-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 transition cursor-pointer"
+          >
+            <svg id="sunIcon" class="w-4 h-4 hidden dark:block text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <circle cx="12" cy="12" r="5" />
+              <path stroke-linecap="round" d="M12 1v2m0 18v2M4.22 4.22l1.42 1.42m12.72 12.72l1.42 1.42M1 12h2m18 0h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42" />
+            </svg>
+            <svg id="moonIcon" class="w-4 h-4 block dark:hidden text-slate-700" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z" />
+            </svg>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Application Workspace -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-8">
+      <!-- STEP 1: Dynamic Inputs -->
+      <section class="space-y-6">
+        <div id="inputGrid" class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <!-- Target Job Description Input -->
+          <div id="jobDescriptionCard" class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm p-5 sm:p-6 flex flex-col transition-colors">
+            <div class="flex items-center justify-between mb-2">
+              <label for="jobDescriptionInput" class="text-sm font-semibold text-slate-800 dark:text-slate-100 flex items-center gap-2">
+                <span class="w-2 h-2 rounded-full bg-indigo-500"></span>
+                Target Job Description
+              </label>
+              <span class="text-xs text-slate-400 dark:text-slate-500 font-mono">{{job_description}}</span>
+            </div>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mb-3">
+              Paste the target job posting requirements, responsibilities, and desired skills.
+            </p>
+            <textarea
+              id="jobDescriptionInput"
+              rows="16"
+              placeholder="Paste the target job description here..."
+              class="w-full flex-1 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-950/70 p-3.5 text-sm text-slate-800 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:bg-white dark:focus:bg-slate-950 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 outline-none transition resize-y"
+            ></textarea>
           </div>
-          <p class="text-xs text-slate-500 dark:text-slate-400 mb-3">
-            Follows the exact Markdown structure shown in the placeholder below.
-          </p>
-          <textarea
-            id="resumeMarkdownInput"
-            rows="16"
-            placeholder='# **Name**
-<p class="contact">
-Location, Country
-|
-phoneNumber
-|
-<a href="mailto:email@email.com">email@email.com</a>
-|
-<a href="https://www.linkedin.com/in/username/">linkedin.com/in/username</a>
-</p>
 
-summary
-
-## Experience
-### **Role** | **Company Name, Location** | *Mo YYYY - Mo YYYY*
-- bullet point 1
-- bullet point 2
-
-## Projects
-### [**Project Name 1**](projectLinkIfHasSome) | *Mo YYYY – Mo YYYY*
-- project situation/task/achievement/result
-
-### **Project Name 2** | *Mo YYYY – Mo YYYY*
-- project situation/task/achievement/result
-
-## Education
-- **Level and Major** | University Name, Location | *Mo YYYY – Mo YYYY*
-  Score or GPA: n/X
-- **Level and Major** | University Name, Location | *Mo YYYY – Mo YYYY*'
-            class="w-full flex-1 font-mono text-xs sm:text-[13px] leading-relaxed rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-950/70 p-3.5 text-slate-800 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:bg-white dark:focus:bg-slate-950 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 outline-none transition resize-y"
-          ></textarea>
-        </div>
-      </div>
-
-      <!-- Generate Action Bar -->
-      <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 transition-colors">
-        <div class="text-xs text-slate-500 dark:text-slate-400">
-          Contact details, dates, and project links are stripped from the prompt; companies, universities, and locations are masked with tokens.
-        </div>
-        <button
-          id="renderPromptBtn"
-          type="button"
-          class="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 active:bg-indigo-800 text-white font-semibold text-sm shadow-md shadow-indigo-600/20 transition cursor-pointer shrink-0"
-        >
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
-          </svg>
-          Parse, Redact &amp; Render Prompt
-        </button>
-      </div>
-    </section>
-
-    <!-- STEP 2: Rendered Prompt Output & Active Redaction/Omission Vault -->
-    <section id="renderedPromptSection" class="hidden space-y-6">
-      <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm p-6 sm:p-8 transition-colors">
-        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4">
-          <div>
-            <h2 class="text-base sm:text-lg font-bold text-slate-900 dark:text-white">
-              Rendered Prompt (Ready to Copy)
-            </h2>
-            <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">
-              All contact PII, dates, and project links are omitted; companies, universities, and locations are redacted. Click <strong>Copy Rendered Prompt</strong> to unlock Step 3.
+          <!-- Status note shown if active prompt template does not reference {{job_description}} or {{input}} -->
+          <div id="jobDescriptionSkippedCard" class="hidden bg-slate-100/80 dark:bg-slate-900/60 rounded-2xl border border-dashed border-slate-300 dark:border-slate-700 p-5 sm:p-6 flex flex-col justify-center transition-colors">
+            <p class="text-sm font-semibold text-slate-700 dark:text-slate-200 mb-1">
+              Job Description Input Hidden by Template
+            </p>
+            <p class="text-xs text-slate-500 dark:text-slate-400">
+              Your active prompt template does not use <code class="font-mono">{{job_description}}</code> or <code class="font-mono">{{input}}</code>. Open <strong>Prompt Template</strong> if you want to include it.
             </p>
           </div>
-          <button
-            id="copyRenderedPromptBtn"
-            type="button"
-            class="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm shadow-sm transition cursor-pointer shrink-0"
-          >
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
-            </svg>
-            <span id="copyRenderedPromptLabel">Copy Rendered Prompt</span>
-          </button>
-        </div>
 
-        <!-- Active Local Redaction & Omission Vault -->
-        <div id="redactionMapBox" class="mb-4 p-3.5 rounded-xl bg-amber-50/80 dark:bg-amber-950/40 border border-amber-200/80 dark:border-amber-800/60">
-          <div class="text-xs font-semibold text-amber-900 dark:text-amber-300 mb-2 flex items-center gap-1.5">
-            <svg class="w-4 h-4 text-amber-600 dark:text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
-            </svg>
-            Active Local Redaction &amp; Omission Vault (Automatically restored in Step 3):
-          </div>
-          <div id="redactionBadges" class="flex flex-wrap gap-2"></div>
-        </div>
-
-        <!-- Rendered Prompt Code Block -->
-        <textarea
-          id="renderedPromptOutput"
-          readonly
-          rows="15"
-          class="w-full font-mono text-xs leading-relaxed rounded-xl border border-slate-700 dark:border-slate-800 bg-slate-900 dark:bg-slate-950 text-slate-100 p-4 outline-none resize-y"
-        ></textarea>
-      </div>
-    </section>
-
-    <!-- STEP 3: Paste JSON Output & Tabbed Reconstruction Workspace -->
-    <section id="jsonInputSection" class="hidden space-y-6">
-      <div class="bg-white dark:bg-slate-900 rounded-2xl border-2 border-emerald-200 dark:border-emerald-800/70 shadow-sm p-6 sm:p-8 transition-colors">
-        <div class="mb-3">
-          <span class="inline-block px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-100 dark:bg-emerald-950 text-emerald-800 dark:text-emerald-300 mb-1">
-            Step 3 Unlocked
-          </span>
-          <h2 class="text-base sm:text-lg font-bold text-slate-900 dark:text-white">
-            Paste LLM JSON Response
-          </h2>
-          <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">
-            Paste the JSON output generated by your LLM (markdown <code class="font-mono text-xs">```json</code> fences are stripped automatically).
-          </p>
-        </div>
-
-        <textarea
-          id="llmJsonInput"
-          rows="10"
-          placeholder='Paste the JSON returned by the LLM here (e.g., { "summary": "...", "experience": [...], "projects": [...], "education": [...] })'
-          class="w-full font-mono text-xs sm:text-[13px] leading-relaxed rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50/60 dark:bg-slate-950/70 p-4 text-slate-800 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:bg-white dark:focus:bg-slate-950 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 outline-none transition resize-y"
-        ></textarea>
-
-        <div id="jsonErrorBox" class="hidden mt-3 p-3 rounded-xl bg-rose-50 dark:bg-rose-950/50 border border-rose-200 dark:border-rose-800 text-xs text-rose-700 dark:text-rose-300 font-mono"></div>
-
-        <div class="mt-4 flex justify-end">
-          <button
-            id="reconstructBtn"
-            type="button"
-            class="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-slate-900 dark:bg-emerald-600 hover:bg-slate-800 dark:hover:bg-emerald-700 text-white font-semibold text-sm shadow-sm transition cursor-pointer"
-          >
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
-            </svg>
-            Reconstruct Unredacted Resume
-          </button>
-        </div>
-      </div>
-
-      <!-- Tabbed Reconstructed Resume Output -->
-      <div id="finalOutputTabsCard" class="hidden bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden transition-colors">
-        <!-- Tab Bar & Document Controls -->
-        <div class="border-b border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-900/90 px-4 sm:px-6 py-3.5 flex flex-col md:flex-row md:items-center md:justify-between gap-3">
-          <!-- Tabs -->
-          <div class="inline-flex rounded-xl bg-slate-200/70 dark:bg-slate-800 p-1 self-start" role="tablist">
-            <button
-              id="tabPreviewBtn"
-              type="button"
-              role="tab"
-              aria-selected="true"
-              class="px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-sm transition cursor-pointer"
-            >
-              HTML Rendered Preview
-            </button>
-            <button
-              id="tabRawMdBtn"
-              type="button"
-              role="tab"
-              aria-selected="false"
-              class="px-4 py-2 rounded-lg text-xs sm:text-sm font-medium text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition cursor-pointer"
-            >
-              Raw Markdown Output
-            </button>
-          </div>
-
-          <!-- Font Size Selector, Print/Download PDF & Copy Raw Markdown -->
-          <div class="flex flex-wrap items-center gap-2.5">
-            <div class="inline-flex items-center gap-2 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg px-3 py-1.5">
-              <label for="fontSizeSelect" class="text-xs font-medium text-slate-600 dark:text-slate-300 whitespace-nowrap">
-                Font Size:
+          <!-- Resume Inventory (Markdown) Input -->
+          <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm p-5 sm:p-6 flex flex-col transition-colors">
+            <div class="flex items-center justify-between mb-2">
+              <label for="resumeMarkdownInput" class="text-sm font-semibold text-slate-800 dark:text-slate-100 flex items-center gap-2">
+                <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+                Resume Inventory (Markdown)
               </label>
-              <select
-                id="fontSizeSelect"
-                class="text-xs font-semibold bg-transparent text-slate-900 dark:text-white outline-none cursor-pointer"
-              >
-                <option value="10pt">10pt</option>
-                <option value="10.25pt">10.25pt</option>
-                <option value="10.5pt" selected>10.5pt</option>
-                <option value="10.75pt">10.75pt</option>
-                <option value="11pt">11pt</option>
-              </select>
+              <span class="text-xs text-slate-400 dark:text-slate-500 font-mono">{{resume_inventory}}</span>
             </div>
-
-            <button
-              id="printPdfBtn"
-              type="button"
-              class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-slate-900 dark:bg-slate-700 hover:bg-slate-800 dark:hover:bg-slate-600 text-white text-xs font-semibold shadow-sm transition cursor-pointer"
-            >
-              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
-              </svg>
-              Print / Download PDF
-            </button>
-
-            <button
-              id="copyRawMdBtn"
-              type="button"
-              class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold shadow-sm transition cursor-pointer"
-            >
-              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
-              </svg>
-              Copy Raw Markdown
-            </button>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mb-3">
+              PII, dates, links, companies, universities, and locations are stripped or redacted automatically.
+            </p>
+            <textarea
+              id="resumeMarkdownInput"
+              rows="16"
+              placeholder="# **Name**&#10;<p class=&quot;contact&quot;>&#10;Location, Country&#10;|&#10;phoneNumber&#10;|&#10;<a href=&quot;mailto:email@email.com&quot;>email@email.com</a>&#10;|&#10;<a href=&quot;https://www.linkedin.com/in/username/&quot;>linkedin.com/in/username</a>&#10;</p>&#10;&#10;summary&#10;&#10;## Experience&#10;### **Role** | **Company Name, Location** | *Mo YYYY - Mo YYYY*&#10;- bullet point 1&#10;- bullet point 2&#10;&#10;## Projects&#10;### [**Project Name 1**](projectLinkIfHasSome) | *Mo YYYY - Mo YYYY*&#10;- project situation/task/achievement/result&#10;&#10;### **Project Name 2** | *Mo YYYY - Mo YYYY*&#10;- project situation/task/achievement/result&#10;&#10;## Education&#10;- **Level and Major** | University Name, Location | *Mo YYYY - Mo YYYY*&#10;  Score or GPA: n/X"
+              class="w-full flex-1 font-mono text-xs sm:text-[13px] leading-relaxed rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-950/70 p-3.5 text-slate-800 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:bg-white dark:focus:bg-slate-950 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 outline-none transition resize-y"
+            ></textarea>
           </div>
         </div>
 
-        <!-- Tab 1 Panel: HTML Rendered Preview -->
-        <div id="panelPreview" class="p-5 sm:p-8 bg-slate-100/70 dark:bg-slate-950/60">
-          <div class="max-w-[210mm] mx-auto bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm p-6 sm:p-10">
-            <div id="printableResumeArea" class="resume-preview"></div>
+        <!-- Dynamically Detected Custom Template Variables Panel -->
+        <div id="customVariablesPanel" class="hidden bg-white dark:bg-slate-900 rounded-2xl border border-indigo-200 dark:border-indigo-900/70 shadow-sm p-5 sm:p-6 transition-colors">
+          <div class="flex items-center justify-between mb-3">
+            <div>
+              <h2 class="text-sm font-semibold text-slate-900 dark:text-white">
+                Custom Prompt Template Variables
+              </h2>
+              <p class="text-xs text-slate-500 dark:text-slate-400">
+                Detected additional <code class="font-mono">{{variable_name}}</code> placeholders in your active prompt template.
+              </p>
+            </div>
           </div>
+          <div id="customVariablesFields" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
         </div>
 
-        <!-- Tab 2 Panel: Raw Markdown Output -->
-        <div id="panelRawMd" class="hidden p-5 sm:p-6">
+        <!-- Generate Action Bar -->
+        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 transition-colors">
+          <div class="text-xs sm:text-sm text-slate-600 dark:text-slate-300">
+            <span class="font-semibold text-slate-800 dark:text-white">Zero-Hallucination Shield:</span>
+            Contact info, dates, and URLs are stripped; companies, universities, and locations are masked locally.
+          </div>
+          <button
+            id="generatePromptBtn"
+            type="button"
+            class="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 active:bg-indigo-800 text-white font-semibold text-sm shadow-sm transition cursor-pointer shrink-0"
+          >
+            <span>Redact &amp; Render Prompt</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- STEP 2: Rendered Prompt & Local Redaction Vault -->
+      <section id="renderedPromptSection" class="hidden space-y-5">
+        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm p-5 sm:p-6 space-y-4 transition-colors">
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b border-slate-100 dark:border-slate-800 pb-4">
+            <div>
+              <span class="inline-block text-xs font-semibold uppercase tracking-wider text-indigo-600 dark:text-indigo-400 mb-0.5">
+                Step 2 &bull; Ready for LLM
+              </span>
+              <h2 class="text-base sm:text-lg font-bold text-slate-900 dark:text-white">
+                Rendered Prompt (Redacted &amp; Schema-Appended)
+              </h2>
+            </div>
+            <button
+              id="copyPromptBtn"
+              type="button"
+              class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs sm:text-sm shadow-sm transition cursor-pointer"
+            >
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <rect x="9" y="9" width="13" height="13" rx="2" ry="2" />
+                <path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1" />
+              </svg>
+              <span>Copy Rendered Prompt</span>
+            </button>
+          </div>
+
+          <!-- Active Local Redaction Vault Badges -->
+          <div class="bg-slate-50 dark:bg-slate-950/70 rounded-xl border border-slate-200 dark:border-slate-800 p-3.5">
+            <div class="text-xs font-semibold text-slate-700 dark:text-slate-300 mb-2">
+              Active Local Vault (Stripped &amp; Redacted Items):
+            </div>
+            <div id="redactionVaultBadges" class="flex flex-wrap gap-2"></div>
+          </div>
+
           <textarea
-            id="rawMarkdownOutput"
+            id="renderedPromptOutput"
             readonly
-            rows="22"
+            rows="14"
             class="w-full font-mono text-xs sm:text-[13px] leading-relaxed rounded-xl border border-slate-700 dark:border-slate-800 bg-slate-900 dark:bg-slate-950 text-slate-100 p-4 outline-none resize-y"
           ></textarea>
         </div>
+      </section>
+
+      <!-- STEP 3: Paste LLM JSON Output & Reconstruct Resume -->
+      <section id="reconstructSection" class="hidden space-y-6">
+        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm p-5 sm:p-6 space-y-4 transition-colors">
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b border-slate-100 dark:border-slate-800 pb-4">
+            <div>
+              <span class="inline-block text-xs font-semibold uppercase tracking-wider text-emerald-600 dark:text-emerald-400 mb-0.5">
+                Step 3 &bull; Reconstruct Final Resume
+              </span>
+              <h2 class="text-base sm:text-lg font-bold text-slate-900 dark:text-white">
+                Paste LLM JSON Response
+              </h2>
+              <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                Paste the JSON returned by your AI assistant. Original contact info, dates, links, companies, universities, and locations will be restored automatically.
+              </p>
+            </div>
+            <button
+              id="reconstructBtn"
+              type="button"
+              class="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-xs sm:text-sm shadow-sm transition cursor-pointer shrink-0"
+            >
+              <span>Unredact &amp; Render Resume</span>
+            </button>
+          </div>
+
+          <textarea
+            id="llmJsonInput"
+            rows="12"
+            placeholder='Paste the JSON response from your LLM here (markdown ```json fences are stripped automatically)...'
+            class="w-full font-mono text-xs sm:text-[13px] leading-relaxed rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-950/70 p-3.5 text-slate-800 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:bg-white dark:focus:bg-slate-950 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 outline-none transition resize-y"
+          ></textarea>
+        </div>
+
+        <!-- Tabbed Output Workspace (HTML Rendered Preview vs Raw Markdown) -->
+        <div id="finalOutputTabsCard" class="hidden bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden transition-colors">
+          <!-- Tab Header & Controls Bar -->
+          <div class="px-4 sm:px-6 py-3.5 border-b border-slate-200 dark:border-slate-800 bg-slate-50/80 dark:bg-slate-900 flex flex-wrap items-center justify-between gap-3">
+            <!-- Tabs -->
+            <div class="inline-flex rounded-xl bg-slate-200/80 dark:bg-slate-800 p-1" role="tablist">
+              <button
+                id="tabPreviewBtn"
+                type="button"
+                role="tab"
+                aria-selected="true"
+                class="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-xs transition cursor-pointer"
+              >
+                HTML Rendered Preview
+              </button>
+              <button
+                id="tabRawMdBtn"
+                type="button"
+                role="tab"
+                aria-selected="false"
+                class="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition cursor-pointer"
+              >
+                Raw Markdown Output
+              </button>
+            </div>
+
+            <!-- Right-side Export & Font Size Controls -->
+            <div class="flex flex-wrap items-center gap-2.5">
+              <div class="flex items-center gap-1.5 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg px-2.5 py-1.5">
+                <label for="fontSizeSelect" class="text-xs font-medium text-slate-600 dark:text-slate-300">
+                  Font Size:
+                </label>
+                <select
+                  id="fontSizeSelect"
+                  class="text-xs font-semibold bg-transparent text-slate-900 dark:text-white outline-none cursor-pointer"
+                >
+                  <option value="10pt" class="bg-white dark:bg-slate-800">10pt</option>
+                  <option value="10.25pt" class="bg-white dark:bg-slate-800">10.25pt</option>
+                  <option value="10.5pt" selected class="bg-white dark:bg-slate-800">10.5pt</option>
+                  <option value="10.75pt" class="bg-white dark:bg-slate-800">10.75pt</option>
+                  <option value="11pt" class="bg-white dark:bg-slate-800">11pt</option>
+                </select>
+              </div>
+
+              <button
+                id="copyRawMdBtn"
+                type="button"
+                class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-semibold transition cursor-pointer"
+              >
+                <span>Copy Markdown</span>
+              </button>
+
+              <button
+                id="printPdfBtn"
+                type="button"
+                class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold shadow-sm transition cursor-pointer"
+              >
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M6 9V2h12v7M6 18H4a2 2 0 01-2-2v-5a2 2 0 012-2h16a2 2 0 012 2v5a2 2 0 01-2 2h-2" />
+                  <rect x="6" y="14" width="12" height="8" rx="1" />
+                </svg>
+                <span>Print / Download PDF</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Tab 1 Panel: HTML Rendered Preview -->
+          <div id="panelPreview" class="p-5 sm:p-8 bg-slate-100/70 dark:bg-slate-950/60">
+            <div class="max-w-[210mm] mx-auto bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm p-6 sm:p-10">
+              <div id="printableResumeArea" class="resume-preview"></div>
+            </div>
+          </div>
+
+          <!-- Tab 2 Panel: Raw Markdown Output -->
+          <div id="panelRawMd" class="hidden p-5 sm:p-6">
+            <textarea
+              id="rawMarkdownOutput"
+              readonly
+              rows="22"
+              class="w-full font-mono text-xs sm:text-[13px] leading-relaxed rounded-xl border border-slate-700 dark:border-slate-800 bg-slate-900 dark:bg-slate-950 text-slate-100 p-4 outline-none resize-y"
+            ></textarea>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Prompt Template Editor Modal -->
+    <div id="promptTemplateModal" class="fixed inset-0 z-50 hidden bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="promptModalTitle">
+      <div class="bg-white dark:bg-slate-900 w-full max-w-3xl rounded-2xl border border-slate-200 dark:border-slate-800 shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
+        <div class="px-5 sm:px-6 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between gap-3">
+          <div>
+            <h2 id="promptModalTitle" class="text-base sm:text-lg font-bold text-slate-900 dark:text-white">
+              Prompt Template Editor
+            </h2>
+            <p class="text-xs text-slate-500 dark:text-slate-400">
+              Customize the prompt template and adapt input fields automatically.
+            </p>
+          </div>
+          <button
+            id="closePromptTemplateBtn"
+            type="button"
+            aria-label="Close Prompt Template Editor"
+            class="p-2 rounded-lg text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition cursor-pointer"
+          >
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+
+        <div class="p-5 sm:p-6 overflow-y-auto space-y-4 flex-1">
+          <div>
+            <span class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-2">
+              Available Placeholders (click to insert at cursor):
+            </span>
+            <div class="flex flex-wrap gap-2">
+              <button
+                type="button"
+                data-insert-token="{{job_description}}"
+                class="insert-token-btn px-2.5 py-1 rounded-lg text-xs font-mono bg-indigo-50 dark:bg-indigo-950/70 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800 hover:bg-indigo-100 dark:hover:bg-indigo-900 transition cursor-pointer"
+              >
+                {{job_description}}
+              </button>
+              <button
+                type="button"
+                data-insert-token="{{resume_inventory}}"
+                class="insert-token-btn px-2.5 py-1 rounded-lg text-xs font-mono bg-emerald-50 dark:bg-emerald-950/70 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 hover:bg-emerald-100 dark:hover:bg-emerald-900 transition cursor-pointer"
+              >
+                {{resume_inventory}}
+              </button>
+              <button
+                type="button"
+                data-insert-token="{{input}}"
+                class="insert-token-btn px-2.5 py-1 rounded-lg text-xs font-mono bg-amber-50 dark:bg-amber-950/70 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-800 hover:bg-amber-100 dark:hover:bg-amber-900 transition cursor-pointer"
+              >
+                {{input}}
+              </button>
+              <span class="inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-mono bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700">
+                {{custom_variable}}
+              </span>
+            </div>
+          </div>
+
+          <textarea
+            id="promptTemplateEditorInput"
+            rows="14"
+            class="w-full font-mono text-xs sm:text-[13px] leading-relaxed rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 p-3.5 text-slate-800 dark:text-slate-100 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 outline-none transition resize-y"
+          ></textarea>
+        </div>
+
+        <div class="px-5 sm:px-6 py-4 border-t border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-900 flex flex-wrap items-center justify-between gap-3">
+          <button
+            id="resetPromptTemplateBtn"
+            type="button"
+            class="px-4 py-2 rounded-xl text-xs sm:text-sm font-medium border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 transition cursor-pointer"
+          >
+            Reset to Default
+          </button>
+          <div class="flex items-center gap-2">
+            <button
+              id="cancelPromptTemplateBtn"
+              type="button"
+              class="px-4 py-2 rounded-xl text-xs sm:text-sm font-medium text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition cursor-pointer"
+            >
+              Cancel
+            </button>
+            <button
+              id="savePromptTemplateBtn"
+              type="button"
+              class="px-5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm transition cursor-pointer"
+            >
+              Save &amp; Apply Template
+            </button>
+          </div>
+        </div>
       </div>
-    </section>
-  </main>
+    </div>
 
-  <script>
-    // =========================================================================
-    // 1. PROJECT & PROMPT TEMPLATE CONFIGURATION (EDIT HERE)
-    // =========================================================================
-    const APP_NAME = 'vibeResume LITE';
+    <script>
+      // =========================================================================
+      // 1. PROJECT & PROMPT TEMPLATE CONFIGURATION (EDIT HERE)
+      // =========================================================================
+      const APP_NAME = 'vibeResume LITE';
 
-    // Available Jinja-style template variables:
-    //   {{job_description}}  -> Raw text from the "Target Job Description" textarea
-    //   {{resume_inventory}} -> Pretty-printed JSON of the redacted resume (no PII, dates, or links)
-    //   {{input}}            -> Combined JSON object: { "job_description": ..., "resume_inventory": ... }
-    //
-    // Note: The Required JSON Output Format Example is appended automatically
-    // at the end of the rendered prompt.
-    const PROMPT_TEMPLATE = [
-      'Role: You are an expert Technical Recruiter and Executive Resume Writer specializing in ATS optimization and high-impact, evidence-based career storytelling.',
-      '',
-      'Objective:',
-      'Tailor the candidate\'s redacted resume inventory to align tightly with the target job description while maintaining 100% factual fidelity to the candidate\'s documented work history.',
-      '',
-      '### Target Job Description:',
-      '{{job_description}}',
-      '',
-      '### Candidate Resume Inventory (Redacted JSON):',
-      '{{resume_inventory}}',
-      '',
-      '### Tailoring & Grounding Rules:',
-      '1. **Strict Empirical Grounding (Zero Hallucination):**',
-      '   - Do NOT invent metrics, percentages, user counts, dates, links, tools, frameworks, certifications, or job titles that are not explicitly present in the candidate\'s resume inventory.',
-      '   - Only reframe, prioritize, and tighten existing accomplishments to mirror the terminology and priorities of the target job description.',
-      '2. **Targeted Summary:**',
-      '   - Craft a concise, 2-3 sentence professional summary connecting the candidate\'s core strengths, domain experience, and technical stack directly to the key requirements in the job description.',
-      '3. **Experience & Projects Prioritization:**',
-      '   - Retain the exact order of roles and projects.',
-      '   - Select and refine the highest-signal bullet points for each role/project using strong action verbs and existing quantifiable outcomes.',
-      '   - Remove or condense low-relevance bullets so every line earns its space on a concise, high-impact resume.',
-      '4. **Redaction Token Preservation (CRITICAL):**',
-      '   - Keep all placeholder tokens (such as `[REDACTED_COMPANY_1]`, `[REDACTED_UNIVERSITY_1]`, and `[REDACTED_LOCATION_1]`) completely intact and unmodified in their exact fields.',
-      '   - Do NOT add dates, contact fields, or project URLs to the output JSON.',
-      '5. **Output Format:**',
-      '   - Return ONLY valid, parseable JSON adhering strictly to the schema appended at the end of this prompt (no conversational preamble or postscript).'
-    ].join('\n');
+      const DEFAULT_PROMPT_TEMPLATE = [
+        'Role: You are an expert Technical Recruiter and Executive Resume Writer specializing in ATS optimization and high-impact, evidence-based career storytelling.',
+        '',
+        'Objective:',
+        'Tailor the candidate\'s redacted resume inventory to align tightly with the target job description while maintaining 100% factual fidelity to the candidate\'s documented work history.',
+        '',
+        '### Target Job Description:',
+        '{{job_description}}',
+        '',
+        '### Candidate Resume Inventory (Redacted JSON):',
+        '{{resume_inventory}}',
+        '',
+        '### Tailoring & Grounding Rules:',
+        '1. **Strict Empirical Grounding (Zero Hallucination):**',
+        '   - Do NOT invent metrics, percentages, user counts, dates, links, tools, frameworks, certifications, or job titles that are not explicitly present in the candidate\'s resume inventory.',
+        '   - Only reframe, prioritize, and tighten existing accomplishments to mirror the terminology and priorities of the target job description.',
+        '2. **Targeted Summary:**',
+        '   - Craft a concise, 2-3 sentence professional summary connecting the candidate\'s core strengths, domain experience, and technical stack directly to the key requirements in the job description.',
+        '3. **Experience & Projects Prioritization:**',
+        '   - Retain the exact order of roles and projects.',
+        '   - Select and refine the highest-signal bullet points for each role/project using strong action verbs and existing quantifiable outcomes.',
+        '   - Remove or condense low-relevance bullets so every line earns its space on a concise, high-impact resume.',
+        '4. **Redaction Token Preservation (CRITICAL):**',
+        '   - Keep all placeholder tokens (such as `[REDACTED_COMPANY_1]`, `[REDACTED_UNIVERSITY_1]`, and `[REDACTED_LOCATION_1]`) completely intact and unmodified in their exact fields.',
+        '   - Do NOT add dates, contact fields, or project URLs to the output JSON.',
+        '5. **Output Format:**',
+        '   - Return ONLY valid, parseable JSON adhering strictly to the schema appended at the end of this prompt (no conversational preamble or postscript).'
+      ].join('\n');
 
-    // Apply APP_NAME to document title & header on load
-    document.title = APP_NAME;
-    const headerAppTitleEl = document.getElementById('headerAppTitle');
-    if (headerAppTitleEl) {
-      headerAppTitleEl.textContent = APP_NAME;
-    }
+      let activePromptTemplate = DEFAULT_PROMPT_TEMPLATE;
+      const customVariableValues = {};
 
-    // =========================================================================
-    // 2. SAMPLE DATA (SAIBA MOMOI - MILLENNIUM SCIENCE SCHOOL, KIVOTOS)
-    // =========================================================================
-    const SAMPLE_JOB_DESCRIPTION = [
-      'Senior Gameplay & AI Systems Engineer - Interactive Narrative Studio',
-      '',
-      'About the Role:',
-      'We are seeking a Senior Gameplay & AI Systems Engineer to architect responsive combat mechanics, procedural scenario generators, and low-latency tooling pipelines for cross-platform RPG titles.',
-      '',
-      'Key Responsibilities:',
-      '- Design and optimize C++/C# gameplay state machines, AI behavior trees, and deterministic simulation loops.',
-      '- Build automated scenario validation, telemetry pipelines, and developer tools that accelerate content iteration.',
-      '- Collaborate closely with narrative designers and artists to deliver high-frame-rate interactive experiences.',
-      '',
-      'Qualifications:',
-      '- 3+ years of experience shipping game engines, gameplay systems, or real-time interactive applications.',
-      '- Strong proficiency in C++, C#, Python, Unity/Unreal Engine, and performance profiling.',
-      '- Demonstrated track record of reducing frame times and shipping reliable developer workflows.'
-    ].join('\n');
+      // =========================================================================
+      // 2. SAMPLE DATA (SAIBA MOMOI - MILLENNIUM SCIENCE SCHOOL, KIVOTOS)
+      // =========================================================================
+      const SAMPLE_JOB_DESCRIPTION = [
+        'Senior Gameplay & Systems Engineer — Interactive Entertainment Studio',
+        '',
+        'We are looking for a creative and technically rigorous Gameplay & Systems Engineer to architect responsive game loops, real-time combat mechanics, and high-throughput client tooling.',
+        '',
+        'Key Responsibilities:',
+        '- Design and implement modular gameplay systems, state machines, and deterministic event pipelines in C++ and TypeScript.',
+        '- Optimize frame times, asset streaming, and memory budgets for smooth 60+ FPS performance across target hardware.',
+        '- Collaborate closely with narrative designers, artists, and QA engineers to rapidly prototype interactive features and debug complex edge cases.',
+        '- Build automated regression harnesses and telemetry dashboards to validate combat balance and system stability.',
+        '',
+        'Qualifications:',
+        '- Strong proficiency in C++, C#, or TypeScript with deep understanding of data-oriented design and real-time simulation.',
+        '- Proven experience shipping interactive titles, game engines, or low-latency frontend/simulation systems.',
+        '- Track record of profiling and resolving CPU/GPU bottlenecks and mentoring junior developers.'
+      ].join('\n');
 
-    const SAMPLE_RESUME_MARKDOWN = [
-      '# **Saiba Momoi**',
-      '<p class="contact">',
-      'D.U. Shiratori, Kivotos',
-      '|',
-      '+81 90-2468-1357',
-      '|',
-      '<a href="mailto:saiba.momoi@millennium.edu.kv">saiba.momoi@millennium.edu.kv</a>',
-      '|',
-      '<a href="https://www.linkedin.com/in/saiba-momoi/">linkedin.com/in/saiba-momoi</a>',
-      '</p>',
-      '',
-      'Gameplay Systems & Narrative Software Engineer with 4+ years of experience designing deterministic combat state machines, procedural event pipelines, and real-time authoring tools. Proven track record of cutting frame latency by 42% and shipping high-throughput developer workflows across cross-platform action RPG titles.',
-      '',
-      '## Experience',
-      '### **Lead Gameplay & Scenario Engineer** | **Game Development Department, Kivotos** | *Apr 2023 – Present*',
-      '- Architected a modular C# and Lua narrative event scripting engine supporting 350+ branching quest states, reducing designer iteration turnaround time by 55%.',
-      '- Optimized entity collision and behavior-tree evaluation loops using data-oriented memory layouts, cutting P99 frame time from 18.4ms to 10.6ms (42% reduction) at 60 FPS.',
-      '- Built an automated headless regression runner that simulates 10,000+ combat encounters per night to catch soft-locks prior to release builds.',
-      '',
-      '### **Gameplay Tools Programmer** | **Veritas Engineering Lab, Kivotos** | *Jun 2021 – Mar 2023*',
-      '- Developed real-time shader and asset dependency inspection plugins in Python and C++, decreasing incremental build packaging times by 38%.',
-      '- Engineered structured telemetry pipelines capturing player input latency and boss-encounter balance metrics across 120,000+ playtest sessions.',
-      '',
-      '## Projects',
-      '### [**Tales Saga Chronicle Engine**](https://github.com/saiba-momoi/tales-saga-engine) | *Jan 2024 – Present*',
-      '- Built an open-source 2D/3D hybrid tactical RPG combat and dialogue framework featuring deterministic replay serialization and hot-reloadable skill scripts.',
-      '',
-      '### **Retro-Arcade Frame Pacing Profiler** | *Aug 2022 – Dec 2022*',
-      '- Created a lightweight GPU/CPU frame-pacing overlay and hitch analyzer in C++17, identifying memory allocation spikes in particle emitters within 2ms overhead.',
-      '',
-      '## Education',
-      '- **B.Eng. in Computer Science & Interactive Systems** | Millennium Science School, Kivotos | *Apr 2019 – Mar 2023*',
-      '  Score or GPA: 3.88/4.0',
-      '- **Exchange Track in Game Architecture & Design** | Trinity General Academy, Kivotos | *Sep 2021 – Feb 2022*'
-    ].join('\n');
+      const SAMPLE_RESUME_MARKDOWN = [
+        '# **Saiba Momoi**',
+        '<p class="contact">',
+        'D.U. Shiratori District, Kivotos',
+        '|',
+        '+81-90-2410-8832',
+        '|',
+        '<a href="mailto:momoi.saiba@millennium.edu.kv">momoi.saiba@millennium.edu.kv</a>',
+        '|',
+        '<a href="https://www.linkedin.com/in/saiba-momoi-gamedev/">linkedin.com/in/saiba-momoi-gamedev</a>',
+        '</p>',
+        '',
+        'Gameplay Systems Engineer and Scenario Designer with hands-on experience building responsive real-time combat loops, modular state machines, and rapid prototyping pipelines. Proven ability to optimize frame pacing, collaborate across multidisciplinary creative teams, and deliver polished interactive experiences under tight release milestones.',
+        '',
+        '## Experience',
+        '### **Lead Gameplay & Systems Programmer** | **Game Development Department, Kivotos** | *Apr 2023 - Present*',
+        '- Architected a modular finite-state combat and boss AI framework in C++ and TypeScript, reducing new encounter prototyping time by 45% across 12 playable stages.',
+        '- Profiled and refactored hot-path entity update loops and object pooling, cutting frame-time spikes by 38% and stabilizing 60 FPS performance.',
+        '- Built an automated combat telemetry and replay verifier that caught 90+ deterministic state desync bugs prior to showcase builds.',
+        '',
+        '### **Gameplay Engineering Intern** | **Veritas Systems Lab, Kivotos** | *Jun 2022 - Mar 2023*',
+        '- Implemented input buffering, hit-stop feedback, and configurable projectile patterns for a fast-paced action prototype.',
+        '- Created a live JSON parameter hot-reload tool enabling designers to tune character movement curves without recompiling.',
+        '- Collaborated with UI and audio engineers to synchronize frame-accurate visual cues and spatial sound triggers.',
+        '',
+        '## Projects',
+        '### [**Tales of Millennium: Chronicle Engine**](https://github.com/saiba-momoi/chronicle-engine) | *Sep 2023 - Feb 2024*',
+        '- Engineered a lightweight 2D/2.5D action-RPG engine featuring custom AABB/circle collision detection, branching dialogue scripting, and save-state serialization.',
+        '- Integrated deterministic seed playback so QA testers could reproduce and share boss-fight bug reports via compact replay seeds.',
+        '',
+        '### **Retro Frame-Pacer & Input Latency Profiler** | *Jan 2023 - May 2023*',
+        '- Built a cross-platform frame-timing overlay and input-to-photon latency diagnostic utility used across 4 student game showcase teams.',
+        '',
+        '## Education',
+        '- **B.Eng. in Game Engineering & Interactive Media** | Millennium Science School, Kivotos | *Apr 2021 - Mar 2025*',
+        '  Score or GPA: 3.85/4.00'
+      ].join('\n');
 
-    // =========================================================================
-    // 3. THEME CONTROLLER (LIGHT / DARK MODE)
-    // =========================================================================
-    const themeToggleBtn = document.getElementById('themeToggleBtn');
-    const themeToggleLabel = document.getElementById('themeToggleLabel');
-
-    function syncThemeButtonLabel() {
-      const isDark = document.documentElement.classList.contains('dark');
-      themeToggleLabel.textContent = isDark ? 'Light Mode' : 'Dark Mode';
-    }
-
-    syncThemeButtonLabel();
-
-    themeToggleBtn.addEventListener('click', () => {
-      const isDark = document.documentElement.classList.toggle('dark');
-      localStorage.setItem('resumePromptTheme', isDark ? 'dark' : 'light');
-      syncThemeButtonLabel();
-    });
-
-    // =========================================================================
-    // 4. APPLICATION STATE (LOCAL VAULT FOR REDACTED & OMITTED ITEMS)
-    // =========================================================================
-    const appState = {
-      // Token -> Real String (companies, universities, locations)
-      redactionMap: {},
-      // Stripped/Omitted items stored locally and re-attached upon reconstruction
-      vault: {
-        name: '',
-        contactHtml: '',
-        experienceDates: [], // array of date strings by index
-        projectsMeta: [],    // array of { name, link, dates }
-        educationDates: [],  // array of date strings by index
-      },
-    };
-
-    // =========================================================================
-    // 5. MARKDOWN PARSER
-    // =========================================================================
-    function parseResumeMarkdown(md) {
-      const result = {
-        name: '',
-        contactHtml: '',
-        summary: '',
-        experience: [],
-        projects: [],
-        education: [],
+      // =========================================================================
+      // 3. LOCAL VAULT & STATE
+      // =========================================================================
+      let localVault = {
+        header: {
+          name: '',
+          contactHtml: '',
+        },
+        dates: {
+          experience: [],
+          projects: [],
+          education: [],
+        },
+        projectLinks: [],
+        companyToToken: {},
+        tokenToCompany: {},
+        universityToToken: {},
+        tokenToUniversity: {},
+        locationToToken: {},
+        tokenToLocation: {},
       };
 
-      let workingMd = (md || '').replace(/\r\n/g, '\n').trim();
-
-      // 1. Extract `# **Name**` (or `# Name`)
-      const nameMatch = workingMd.match(/^#\s+\*{0,2}(.+?)\*{0,2}\s*(?:\n|$)/);
-      if (nameMatch) {
-        result.name = nameMatch[1].trim();
-        workingMd = workingMd.slice(nameMatch[0].length).trim();
+      // =========================================================================
+      // 4. MARKDOWN PARSER, REDACTOR, RECONSTRUCTOR & HTML RENDERER
+      // =========================================================================
+      function escapeHtml(str) {
+        return String(str || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
       }
 
-      // 2. Extract `<p class="contact">...</p>` verbatim for exact restoration
-      const contactMatch = workingMd.match(/<p\s+class=["']contact["'][^>]*>[\s\S]*?<\/p>/i);
-      if (contactMatch) {
-        result.contactHtml = contactMatch[0].trim();
-        workingMd = workingMd.slice(contactMatch.index + contactMatch[0].length).trim();
+      function escapeRegex(str) {
+        return String(str).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
       }
 
-      // 3. Extract unheaded summary before first `## `
-      const firstH2Idx = workingMd.search(/^##\s+/m);
-      let sectionsMd = '';
-      if (firstH2Idx === -1) {
-        result.summary = workingMd.trim();
-        return result;
-      } else {
-        result.summary = workingMd.slice(0, firstH2Idx).trim();
-        sectionsMd = workingMd.slice(firstH2Idx);
-      }
+      function parseResumeMarkdown(mdText) {
+        const lines = String(mdText || '').replace(/\r\n/g, '\n').split('\n');
+        const parsed = {
+          name: '',
+          contactHtml: '',
+          summary: '',
+          experience: [],
+          projects: [],
+          education: [],
+        };
 
-      // 4. Parse `## Experience`, `## Projects`, `## Education`
-      const lines = sectionsMd.split('\n');
-      let currentSection = '';
-      let currentItem = null;
+        let i = 0;
+        const summaryLines = [];
 
-      function flushCurrentItem() {
-        if (!currentItem) return;
-        if (currentSection === 'experience') {
-          result.experience.push(currentItem);
-        } else if (currentSection === 'projects') {
-          result.projects.push(currentItem);
-        }
-        currentItem = null;
-      }
-
-      for (let i = 0; i < lines.length; i++) {
-        const trimmed = lines[i].trim();
-
-        const h2Match = trimmed.match(/^##\s+(.+)$/);
-        if (h2Match) {
-          flushCurrentItem();
-          const secName = h2Match[1].trim().toLowerCase();
-          if (secName.startsWith('experience')) {
-            currentSection = 'experience';
-          } else if (secName.startsWith('project')) {
-            currentSection = 'projects';
-          } else if (secName.startsWith('education')) {
-            currentSection = 'education';
-          } else if (secName.startsWith('summary')) {
-            currentSection = 'summary';
-          } else {
-            currentSection = secName;
+        // Extract top # **Name**
+        while (i < lines.length) {
+          const trimmed = lines[i].trim();
+          if (!trimmed) {
+            i++;
+            continue;
           }
-          continue;
+          if (trimmed.startsWith('# ') && !trimmed.startsWith('## ')) {
+            parsed.name = trimmed.replace(/^#\s+/, '').replace(/^\*\*|\*\*$/g, '').trim();
+            i++;
+          }
+          break;
         }
 
-        if (!trimmed) continue;
-
-        if (currentSection === 'summary') {
-          result.summary = result.summary ? result.summary + '\n' + trimmed : trimmed;
-        } else if (currentSection === 'experience') {
-          // ### **Role** | **Company Name, Location** | *Mo YYYY - Mo YYYY*
-          const expHeaderMatch = trimmed.match(
-            /^###\s+\*{0,2}(.+?)\*{0,2}\s*\|\s*\*{0,2}(.+?)\*{0,2}\s*\|\s*\*{0,2}(.+?)\*{0,2}$/
-          );
-          if (expHeaderMatch) {
-            flushCurrentItem();
-            const role = expHeaderMatch[1].trim();
-            const companyAndLoc = expHeaderMatch[2].trim();
-            const dates = expHeaderMatch[3].trim();
-
-            let company = companyAndLoc;
-            let location = '';
-            const firstComma = companyAndLoc.indexOf(',');
-            if (firstComma !== -1) {
-              company = companyAndLoc.slice(0, firstComma).trim();
-              location = companyAndLoc.slice(firstComma + 1).trim();
+        // Extract <p class="contact">...</p> if present
+        while (i < lines.length && !lines[i].trim()) {
+          i++;
+        }
+        if (i < lines.length && /^<p\s+class=["']contact["']\s*>/i.test(lines[i].trim())) {
+          const contactBlock = [];
+          while (i < lines.length) {
+            contactBlock.push(lines[i]);
+            if (/<\/p>/i.test(lines[i])) {
+              i++;
+              break;
             }
-
-            currentItem = {
-              role,
-              company,
-              location,
-              dates,
-              bullets: [],
-            };
-          } else if (/^[-*]\s+/.test(trimmed) && currentItem) {
-            currentItem.bullets.push(trimmed.replace(/^[-*]\s+/, '').trim());
+            i++;
           }
-        } else if (currentSection === 'projects') {
-          // ### [**Project Name 1**](projectLinkIfHasSome) | *Mo YYYY – Mo YYYY*
-          // ### **Project Name 2** | *Mo YYYY – Mo YYYY*
-          const projHeaderMatch = trimmed.match(/^###\s+(.+?)\s*\|\s*\*{0,2}(.+?)\*{0,2}$/);
-          if (projHeaderMatch) {
-            flushCurrentItem();
-            const rawTitle = projHeaderMatch[1].trim();
-            const dates = projHeaderMatch[2].trim();
-            let name = rawTitle;
-            let link = '';
+          parsed.contactHtml = contactBlock.join('\n').trim();
+        }
 
-            const linkMatch = rawTitle.match(/^\[\*{0,2}(.+?)\*{0,2}\]\((.+?)\)$/);
-            if (linkMatch) {
-              name = linkMatch[1].trim();
-              link = linkMatch[2].trim();
+        // Collect unheaded summary lines until first ## section
+        while (i < lines.length) {
+          const trimmed = lines[i].trim();
+          if (trimmed.startsWith('## ')) {
+            break;
+          }
+          if (trimmed) {
+            summaryLines.push(trimmed);
+          }
+          i++;
+        }
+        parsed.summary = summaryLines.join(' ').trim();
+
+        // Parse sections: ## Experience, ## Projects, ## Education
+        let currentSection = '';
+        let currentExp = null;
+        let currentProj = null;
+
+        for (; i < lines.length; i++) {
+          const rawLine = lines[i];
+          const trimmed = rawLine.trim();
+          if (!trimmed) continue;
+
+          if (trimmed.startsWith('## ')) {
+            const heading = trimmed.replace(/^##\s+/, '').toLowerCase();
+            if (heading.includes('experience')) {
+              currentSection = 'experience';
+            } else if (heading.includes('project')) {
+              currentSection = 'projects';
+            } else if (heading.includes('education')) {
+              currentSection = 'education';
             } else {
-              name = rawTitle.replace(/^\*{1,2}|\*{1,2}$/g, '').trim();
+              currentSection = heading;
             }
-
-            currentItem = {
-              name,
-              link,
-              dates,
-              bullets: [],
-            };
-          } else if (/^[-*]\s+/.test(trimmed) && currentItem) {
-            currentItem.bullets.push(trimmed.replace(/^[-*]\s+/, '').trim());
+            currentExp = null;
+            currentProj = null;
+            continue;
           }
-        } else if (currentSection === 'education') {
-          // - **Level and Major** | University Name, Location | *Mo YYYY – Mo YYYY*
-          const eduMatch = trimmed.match(
-            /^[-*]\s+\*{0,2}(.+?)\*{0,2}\s*\|\s*\*{0,2}(.+?)\*{0,2}\s*\|\s*\*{0,2}(.+?)\*{0,2}$/
-          );
-          if (eduMatch) {
-            const degree = eduMatch[1].trim();
-            const uniAndLoc = eduMatch[2].trim();
-            const dates = eduMatch[3].trim();
 
-            let university = uniAndLoc;
-            let location = '';
-            const commaParts = uniAndLoc.split(',').map((s) => s.trim());
-            if (commaParts.length >= 3 && commaParts[commaParts.length - 1].length <= 4) {
-              location = commaParts.slice(-2).join(', ');
-              university = commaParts.slice(0, -2).join(', ');
-            } else if (commaParts.length >= 2) {
-              university = commaParts[0];
-              location = commaParts.slice(1).join(', ');
+          if (currentSection === 'experience') {
+            if (trimmed.startsWith('### ')) {
+              const headerBody = trimmed.replace(/^###\s+/, '');
+              const parts = headerBody.split('|').map((p) => p.trim());
+              const role = (parts[0] || '').replace(/^\*\*|\*\*$/g, '').trim();
+              const companyLocRaw = (parts[1] || '').replace(/^\*\*|\*\*$/g, '').trim();
+              const dates = (parts[2] || '').replace(/^\*|\*$/g, '').trim();
+
+              let company = companyLocRaw;
+              let location = '';
+              const commaIdx = companyLocRaw.indexOf(',');
+              if (commaIdx !== -1) {
+                company = companyLocRaw.slice(0, commaIdx).trim();
+                location = companyLocRaw.slice(commaIdx + 1).trim();
+              }
+
+              currentExp = {
+                role,
+                company,
+                location,
+                dates,
+                bullets: [],
+              };
+              parsed.experience.push(currentExp);
+            } else if (trimmed.startsWith('- ') && currentExp) {
+              currentExp.bullets.push(trimmed.replace(/^-\s+/, '').trim());
             }
+          } else if (currentSection === 'projects') {
+            if (trimmed.startsWith('### ')) {
+              const headerBody = trimmed.replace(/^###\s+/, '');
+              const parts = headerBody.split('|').map((p) => p.trim());
+              const titlePart = parts[0] || '';
+              const dates = (parts[1] || '').replace(/^\*|\*$/g, '').trim();
 
-            result.education.push({
-              degree,
-              university,
-              location,
-              dates,
-              score: '',
-            });
-          } else if (/^Score or GPA:/i.test(trimmed) && result.education.length > 0) {
-            result.education[result.education.length - 1].score = trimmed
-              .replace(/^Score or GPA:\s*/i, '')
-              .trim();
+              let name = titlePart;
+              let link = '';
+              const linkMatch = titlePart.match(/^\[(?:\*\*)?(.+?)(?:\*\*)?\]\((.+?)\)$/);
+              if (linkMatch) {
+                name = linkMatch[1].trim();
+                link = linkMatch[2].trim();
+              } else {
+                name = titlePart.replace(/^\*\*|\*\*$/g, '').trim();
+              }
+
+              currentProj = {
+                name,
+                link,
+                dates,
+                bullets: [],
+              };
+              parsed.projects.push(currentProj);
+            } else if (trimmed.startsWith('- ') && currentProj) {
+              currentProj.bullets.push(trimmed.replace(/^-\s+/, '').trim());
+            }
+          } else if (currentSection === 'education') {
+            if (trimmed.startsWith('- ')) {
+              const eduLine = trimmed.replace(/^-\s+/, '');
+              const parts = eduLine.split('|').map((p) => p.trim());
+              const degree = (parts[0] || '').replace(/^\*\*|\*\*$/g, '').trim();
+              const uniLocRaw = (parts[1] || '').trim();
+              const dates = (parts[2] || '').replace(/^\*|\*$/g, '').trim();
+
+              let university = uniLocRaw;
+              let location = '';
+              const commaIdx = uniLocRaw.indexOf(',');
+              if (commaIdx !== -1) {
+                university = uniLocRaw.slice(0, commaIdx).trim();
+                location = uniLocRaw.slice(commaIdx + 1).trim();
+              }
+
+              parsed.education.push({
+                degree,
+                university,
+                location,
+                dates,
+                gpa: '',
+              });
+            } else if (/^Score or GPA:/i.test(trimmed) && parsed.education.length > 0) {
+              parsed.education[parsed.education.length - 1].gpa = trimmed
+                .replace(/^Score or GPA:\s*/i, '')
+                .trim();
+            }
           }
         }
+
+        return parsed;
       }
 
-      flushCurrentItem();
-      return result;
-    }
+      function redactResumeObject(parsedResume) {
+        localVault = {
+          header: {
+            name: parsedResume.name || '',
+            contactHtml: parsedResume.contactHtml || '',
+          },
+          dates: {
+            experience: [],
+            projects: [],
+            education: [],
+          },
+          projectLinks: [],
+          companyToToken: {},
+          tokenToCompany: {},
+          universityToToken: {},
+          tokenToUniversity: {},
+          locationToToken: {},
+          tokenToLocation: {},
+        };
 
-    // =========================================================================
-    // 6. REDACTION & OMISSION ENGINE (STRIPS PII, DATES & PROJECT LINKS)
-    // =========================================================================
-    function buildRedactedPromptPayload(parsed) {
-      appState.redactionMap = {};
-      appState.vault = {
-        name: parsed.name || '',
-        contactHtml: parsed.contactHtml || '',
-        experienceDates: [],
-        projectsMeta: [],
-        educationDates: [],
-      };
+        let companyCount = 0;
+        let universityCount = 0;
+        let locationCount = 0;
 
-      const companyLookup = {};
-      const uniLookup = {};
-      const locationLookup = {};
-      let companyIdx = 1;
-      let uniIdx = 1;
-      let locIdx = 1;
-
-      function redactLocation(loc) {
-        if (!loc) return '';
-        if (!locationLookup[loc]) {
-          const token = `[REDACTED_LOCATION_${locIdx++}]`;
-          locationLookup[loc] = token;
-          appState.redactionMap[token] = loc;
+        function getCompanyToken(company) {
+          const key = String(company || '').trim();
+          if (!key) return '';
+          if (!localVault.companyToToken[key]) {
+            companyCount++;
+            const token = `[REDACTED_COMPANY_${companyCount}]`;
+            localVault.companyToToken[key] = token;
+            localVault.tokenToCompany[token] = key;
+          }
+          return localVault.companyToToken[key];
         }
-        return locationLookup[loc];
-      }
 
-      function redactCompany(comp) {
-        if (!comp) return '';
-        if (!companyLookup[comp]) {
-          const token = `[REDACTED_COMPANY_${companyIdx++}]`;
-          companyLookup[comp] = token;
-          appState.redactionMap[token] = comp;
+        function getUniversityToken(uni) {
+          const key = String(uni || '').trim();
+          if (!key) return '';
+          if (!localVault.universityToToken[key]) {
+            universityCount++;
+            const token = `[REDACTED_UNIVERSITY_${universityCount}]`;
+            localVault.universityToToken[key] = token;
+            localVault.tokenToUniversity[token] = key;
+          }
+          return localVault.universityToToken[key];
         }
-        return companyLookup[comp];
-      }
 
-      function redactUniversity(uni) {
-        if (!uni) return '';
-        if (!uniLookup[uni]) {
-          const token = `[REDACTED_UNIVERSITY_${uniIdx++}]`;
-          uniLookup[uni] = token;
-          appState.redactionMap[token] = uni;
+        function getLocationToken(loc) {
+          const key = String(loc || '').trim();
+          if (!key) return '';
+          if (!localVault.locationToToken[key]) {
+            locationCount++;
+            const token = `[REDACTED_LOCATION_${locationCount}]`;
+            localVault.locationToToken[key] = token;
+            localVault.tokenToLocation[token] = key;
+          }
+          return localVault.locationToToken[key];
         }
-        return uniLookup[uni];
-      }
 
-      // Build minimal-hallucination payload:
-      // - NO name or contact block
-      // - NO dates anywhere
-      // - NO project links
-      // - Redacted company, university, and location strings
-      const payload = {
-        summary: parsed.summary || '',
-        experience: (parsed.experience || []).map((exp) => {
-          appState.vault.experienceDates.push(exp.dates || '');
-          return {
-            role: exp.role || '',
-            company: redactCompany(exp.company),
-            location: redactLocation(exp.location),
-            bullets: Array.isArray(exp.bullets) ? [...exp.bullets] : [],
-          };
-        }),
-        projects: (parsed.projects || []).map((proj) => {
-          appState.vault.projectsMeta.push({
-            name: proj.name || '',
-            link: proj.link || '',
-            dates: proj.dates || '',
+        // Scrub explicit PII strings from free-text summary/bullets if they appear
+        const sensitiveStrings = [];
+        if (parsedResume.name) sensitiveStrings.push(parsedResume.name);
+        Object.keys(localVault.companyToToken).forEach((c) => sensitiveStrings.push(c));
+
+        const redactFreeText = (text) => {
+          let out = String(text || '');
+          Object.entries(localVault.companyToToken).forEach(([orig, tok]) => {
+            if (orig) out = out.replace(new RegExp(escapeRegex(orig), 'gi'), tok);
           });
-          return {
-            name: proj.name || '',
-            bullets: Array.isArray(proj.bullets) ? [...proj.bullets] : [],
-          };
-        }),
-        education: (parsed.education || []).map((edu) => {
-          appState.vault.educationDates.push(edu.dates || '');
-          const eduEntry = {
-            degree: edu.degree || '',
-            university: redactUniversity(edu.university),
-            location: redactLocation(edu.location),
-          };
-          if (edu.score) {
-            eduEntry.score = edu.score;
+          Object.entries(localVault.universityToToken).forEach(([orig, tok]) => {
+            if (orig) out = out.replace(new RegExp(escapeRegex(orig), 'gi'), tok);
+          });
+          Object.entries(localVault.locationToToken).forEach(([orig, tok]) => {
+            if (orig) out = out.replace(new RegExp(escapeRegex(orig), 'gi'), tok);
+          });
+          if (parsedResume.name) {
+            out = out.replace(new RegExp(escapeRegex(parsedResume.name), 'gi'), '[REDACTED_NAME]');
           }
-          return eduEntry;
-        }),
-      };
+          return out;
+        };
 
-      return payload;
-    }
-
-    function restoreStringTokens(str) {
-      if (typeof str !== 'string') return str;
-      let restored = str;
-      const tokens = Object.keys(appState.redactionMap).sort((a, b) => b.length - a.length);
-      tokens.forEach((token) => {
-        restored = restored.split(token).join(appState.redactionMap[token]);
-      });
-      return restored;
-    }
-
-    function restoreObjectTokens(obj) {
-      if (typeof obj === 'string') return restoreStringTokens(obj);
-      if (Array.isArray(obj)) return obj.map((item) => restoreObjectTokens(item));
-      if (obj && typeof obj === 'object') {
-        const out = {};
-        Object.keys(obj).forEach((k) => {
-          out[k] = restoreObjectTokens(obj[k]);
+        // Pre-populate tokens for companies, universities, and locations
+        const redactedExperience = parsedResume.experience.map((exp, idx) => {
+          localVault.dates.experience[idx] = exp.dates || '';
+          const companyToken = getCompanyToken(exp.company);
+          const locationToken = getLocationToken(exp.location);
+          return {
+            role: exp.role,
+            company: companyToken,
+            location: locationToken,
+            bullets: exp.bullets.slice(),
+          };
         });
-        return out;
-      }
-      return obj;
-    }
 
-    function restoreFullResumeFromAiJson(aiJson) {
-      const unredacted = restoreObjectTokens(aiJson);
+        const redactedProjects = parsedResume.projects.map((proj, idx) => {
+          localVault.dates.projects[idx] = proj.dates || '';
+          localVault.projectLinks[idx] = proj.link || '';
+          return {
+            name: proj.name,
+            bullets: proj.bullets.slice(),
+          };
+        });
 
-      const restoredExperience = (unredacted.experience || []).map((exp, idx) => ({
-        role: exp.role || '',
-        company: exp.company || '',
-        location: exp.location || '',
-        dates: exp.dates || appState.vault.experienceDates[idx] || '',
-        bullets: Array.isArray(exp.bullets) ? exp.bullets : [],
-      }));
+        const redactedEducation = parsedResume.education.map((edu, idx) => {
+          localVault.dates.education[idx] = edu.dates || '';
+          const universityToken = getUniversityToken(edu.university);
+          const locationToken = getLocationToken(edu.location);
+          return {
+            degree: edu.degree,
+            university: universityToken,
+            location: locationToken,
+            gpa: edu.gpa || '',
+          };
+        });
 
-      const restoredProjects = (unredacted.projects || []).map((proj, idx) => {
-        // Match stripped project link & dates by normalized project name first, fallback to index
-        const normName = (proj.name || '').trim().toLowerCase();
-        const matchedMeta =
-          appState.vault.projectsMeta.find(
-            (m) => m.name && m.name.trim().toLowerCase() === normName
-          ) ||
-          appState.vault.projectsMeta[idx] ||
-          {};
+        // Apply free-text scrubbing after all tokens are registered
+        const redactedSummary = redactFreeText(parsedResume.summary);
+        redactedExperience.forEach((exp) => {
+          exp.bullets = exp.bullets.map(redactFreeText);
+        });
+        redactedProjects.forEach((proj) => {
+          proj.bullets = proj.bullets.map(redactFreeText);
+        });
 
         return {
-          name: proj.name || matchedMeta.name || '',
-          link: proj.link || matchedMeta.link || '',
-          dates: proj.dates || matchedMeta.dates || '',
-          bullets: Array.isArray(proj.bullets) ? proj.bullets : [],
+          summary: redactedSummary,
+          experience: redactedExperience,
+          projects: redactedProjects,
+          education: redactedEducation,
         };
-      });
-
-      const restoredEducation = (unredacted.education || []).map((edu, idx) => ({
-        degree: edu.degree || '',
-        university: edu.university || '',
-        location: edu.location || '',
-        dates: edu.dates || appState.vault.educationDates[idx] || '',
-        score: edu.score || '',
-      }));
-
-      return {
-        name: appState.vault.name,
-        contactHtml: appState.vault.contactHtml,
-        summary: unredacted.summary || '',
-        experience: restoredExperience,
-        projects: restoredProjects,
-        education: restoredEducation,
-      };
-    }
-
-    // =========================================================================
-    // 7. JSON OUTPUT SCHEMA EXAMPLE (APPENDED TO PROMPT)
-    // =========================================================================
-    function buildJsonOutputSchemaExample() {
-      const schemaExample = {
-        summary: 'Tailored 2-3 sentence executive summary aligned to the target job description...',
-        experience: [
-          {
-            role: 'Role Title',
-            company: '[REDACTED_COMPANY_1]',
-            location: '[REDACTED_LOCATION_1]',
-            bullets: [
-              'Action-oriented bullet point 1 with existing factual metrics',
-              'Action-oriented bullet point 2 tailored to job requirements',
-            ],
-          },
-        ],
-        projects: [
-          {
-            name: 'Project Name 1',
-            bullets: [
-              'Project situation, technical implementation, and quantified result',
-            ],
-          },
-        ],
-        education: [
-          {
-            degree: 'Level and Major',
-            university: '[REDACTED_UNIVERSITY_1]',
-            location: '[REDACTED_LOCATION_2]',
-            score: '3.88/4.0',
-          },
-        ],
-      };
-
-      return [
-        '',
-        '',
-        '### Required JSON Output Format Example (Follow this exact schema — do NOT add dates, links, or contact info):',
-        '```json',
-        JSON.stringify(schemaExample, null, 2),
-        '```'
-      ].join('\n');
-    }
-
-    // =========================================================================
-    // 8. SERIALIZE RESTORED RESUME BACK TO ORIGINAL MARKDOWN FORMAT
-    // =========================================================================
-    function serializeResumeToMarkdown(data) {
-      const lines = [];
-
-      if (data.name) {
-        lines.push(`# **${data.name}**`);
       }
 
-      if (data.contactHtml) {
-        lines.push(data.contactHtml);
-        lines.push('');
+      function restoreResumeObject(llmJsonObj) {
+        const unredactTokens = (str) => {
+          let text = String(str || '');
+          Object.entries(localVault.tokenToCompany).forEach(([tok, orig]) => {
+            text = text.replace(new RegExp(escapeRegex(tok), 'g'), orig);
+          });
+          Object.entries(localVault.tokenToUniversity).forEach(([tok, orig]) => {
+            text = text.replace(new RegExp(escapeRegex(tok), 'g'), orig);
+          });
+          Object.entries(localVault.tokenToLocation).forEach(([tok, orig]) => {
+            text = text.replace(new RegExp(escapeRegex(tok), 'g'), orig);
+          });
+          if (localVault.header.name) {
+            text = text.replace(/\[REDACTED_NAME\]/g, localVault.header.name);
+          }
+          return text;
+        };
+
+        const experienceList = Array.isArray(llmJsonObj.experience) ? llmJsonObj.experience : [];
+        const projectsList = Array.isArray(llmJsonObj.projects) ? llmJsonObj.projects : [];
+        const educationList = Array.isArray(llmJsonObj.education) ? llmJsonObj.education : [];
+
+        return {
+          name: localVault.header.name || '',
+          contactHtml: localVault.header.contactHtml || '',
+          summary: unredactTokens(llmJsonObj.summary || ''),
+          experience: experienceList.map((exp, idx) => ({
+            role: unredactTokens(exp.role || ''),
+            company: unredactTokens(exp.company || ''),
+            location: unredactTokens(exp.location || ''),
+            dates: exp.dates ? unredactTokens(exp.dates) : localVault.dates.experience[idx] || '',
+            bullets: Array.isArray(exp.bullets) ? exp.bullets.map(unredactTokens) : [],
+          })),
+          projects: projectsList.map((proj, idx) => ({
+            name: unredactTokens(proj.name || ''),
+            link: proj.link || localVault.projectLinks[idx] || '',
+            dates: proj.dates ? unredactTokens(proj.dates) : localVault.dates.projects[idx] || '',
+            bullets: Array.isArray(proj.bullets) ? proj.bullets.map(unredactTokens) : [],
+          })),
+          education: educationList.map((edu, idx) => ({
+            degree: unredactTokens(edu.degree || ''),
+            university: unredactTokens(edu.university || ''),
+            location: unredactTokens(edu.location || ''),
+            dates: edu.dates ? unredactTokens(edu.dates) : localVault.dates.education[idx] || '',
+            gpa: unredactTokens(edu.gpa || ''),
+          })),
+        };
       }
 
-      if (data.summary) {
-        lines.push(data.summary.trim());
-        lines.push('');
-      }
+      function serializeResumeToMarkdown(resumeObj) {
+        const out = [];
 
-      if (Array.isArray(data.experience) && data.experience.length > 0) {
-        lines.push('## Experience');
-        data.experience.forEach((exp) => {
-          const companyLoc = [exp.company, exp.location].filter(Boolean).join(', ');
-          const dateSeg = exp.dates ? ` | *${exp.dates}*` : '';
-          lines.push(`### **${exp.role || ''}** | **${companyLoc}**${dateSeg}`);
-          if (Array.isArray(exp.bullets)) {
-            exp.bullets.forEach((b) => {
-              lines.push(`- ${b}`);
+        if (resumeObj.name) {
+          out.push(`# **${resumeObj.name}**`);
+        }
+        if (resumeObj.contactHtml) {
+          out.push(resumeObj.contactHtml);
+        }
+        if (resumeObj.summary) {
+          out.push('');
+          out.push(resumeObj.summary);
+        }
+
+        if (resumeObj.experience && resumeObj.experience.length > 0) {
+          out.push('');
+          out.push('## Experience');
+          resumeObj.experience.forEach((exp) => {
+            const companyLoc = [exp.company, exp.location].filter(Boolean).join(', ');
+            const parts = [`**${exp.role}**`];
+            if (companyLoc) parts.push(`**${companyLoc}**`);
+            if (exp.dates) parts.push(`*${exp.dates}*`);
+            out.push(`### ${parts.join(' | ')}`);
+            (exp.bullets || []).forEach((b) => {
+              out.push(`- ${b}`);
             });
-          }
-          lines.push('');
-        });
-      }
+            out.push('');
+          });
+        }
 
-      if (Array.isArray(data.projects) && data.projects.length > 0) {
-        lines.push('## Projects');
-        data.projects.forEach((proj) => {
-          const titlePart = proj.link
-            ? `[**${proj.name || ''}**](${proj.link})`
-            : `**${proj.name || ''}**`;
-          const dateSeg = proj.dates ? ` | *${proj.dates}*` : '';
-          lines.push(`### ${titlePart}${dateSeg}`);
-          if (Array.isArray(proj.bullets)) {
-            proj.bullets.forEach((b) => {
-              lines.push(`- ${b}`);
+        if (resumeObj.projects && resumeObj.projects.length > 0) {
+          if (out[out.length - 1] !== '') out.push('');
+          out.push('## Projects');
+          resumeObj.projects.forEach((proj) => {
+            const titlePart = proj.link
+              ? `[**${proj.name}**](${proj.link})`
+              : `**${proj.name}**`;
+            const parts = [titlePart];
+            if (proj.dates) parts.push(`*${proj.dates}*`);
+            out.push(`### ${parts.join(' | ')}`);
+            (proj.bullets || []).forEach((b) => {
+              out.push(`- ${b}`);
             });
-          }
-          lines.push('');
+            out.push('');
+          });
+        }
+
+        if (resumeObj.education && resumeObj.education.length > 0) {
+          if (out[out.length - 1] !== '') out.push('');
+          out.push('## Education');
+          resumeObj.education.forEach((edu) => {
+            const uniLoc = [edu.university, edu.location].filter(Boolean).join(', ');
+            const parts = [`**${edu.degree}**`];
+            if (uniLoc) parts.push(uniLoc);
+            if (edu.dates) parts.push(`*${edu.dates}*`);
+            out.push(`- ${parts.join(' | ')}`);
+            if (edu.gpa) {
+              out.push(`  Score or GPA: ${edu.gpa}`);
+            }
+          });
+        }
+
+        return out.join('\n').replace(/\n{3,}/g, '\n\n').trim();
+      }
+
+      function formatInlineMarkdown(text) {
+        let html = escapeHtml(text);
+        // Markdown links [text](url)
+        html = html.replace(/\[([^\]]+)\]\(([^)]+)\)/g, (_, label, url) => {
+          return `<a href="${escapeHtml(url)}">${label}</a>`;
         });
+        // Bold **text**
+        html = html.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+        // Italic *text*
+        html = html.replace(/\*([^*]+)\*/g, '<em>$1</em>');
+        return html;
       }
 
-      if (Array.isArray(data.education) && data.education.length > 0) {
-        lines.push('## Education');
-        data.education.forEach((edu) => {
-          const uniLoc = [edu.university, edu.location].filter(Boolean).join(', ');
-          const dateSeg = edu.dates ? ` | *${edu.dates}*` : '';
-          lines.push(`- **${edu.degree || ''}** | ${uniLoc}${dateSeg}`);
-          if (edu.score) {
-            lines.push(`  Score or GPA: ${edu.score}`);
+      function renderMarkdownToHtml(mdText) {
+        const lines = String(mdText || '').replace(/\r\n/g, '\n').split('\n');
+        const htmlParts = [];
+        let i = 0;
+        let inList = false;
+
+        const closeList = () => {
+          if (inList) {
+            htmlParts.push('</ul>');
+            inList = false;
           }
-        });
-        lines.push('');
-      }
+        };
 
-      return lines.join('\n').trim();
-    }
+        while (i < lines.length) {
+          const line = lines[i];
+          const trimmed = line.trim();
 
-    // =========================================================================
-    // 9. SELF-CONTAINED MARKDOWN-TO-HTML PREVIEW RENDERER
-    // =========================================================================
-    function escapeHtml(str) {
-      return String(str)
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;');
-    }
-
-    function formatInlineMarkdown(text) {
-      let escaped = escapeHtml(text);
-      // Links: [text](url) -> plain anchor (styled plainly via CSS)
-      escaped = escaped.replace(
-        /\[([^\]]+)\]\(([^)]+)\)/g,
-        '<a href="$2">$1</a>'
-      );
-      // Bold: **text**
-      escaped = escaped.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
-      // Italic: *text*
-      escaped = escaped.replace(/\*([^*]+)\*/g, '<em>$1</em>');
-      return escaped;
-    }
-
-    function renderMarkdownToHtml(md) {
-      let content = (md || '').replace(/\r\n/g, '\n');
-      const htmlParts = [];
-
-      // Preserve `<p class="contact">...</p>`
-      const contactBlockRegex = /<p\s+class=["']contact["'][^>]*>([\s\S]*?)<\/p>/i;
-      const contactMatch = content.match(contactBlockRegex);
-      let contactHtmlPlaceholder = '';
-      if (contactMatch) {
-        const cleanedContactInner = contactMatch[1]
-          .split('\n')
-          .map((l) => l.trim())
-          .filter(Boolean)
-          .join(' ');
-        contactHtmlPlaceholder = `<p class="contact">${cleanedContactInner}</p>`;
-        content = content.replace(contactBlockRegex, '@@CONTACT_BLOCK@@');
-      }
-
-      const lines = content.split('\n');
-      let inList = false;
-
-      function closeListIfOpen() {
-        if (inList) {
-          htmlParts.push('</ul>');
-          inList = false;
-        }
-      }
-
-      for (let i = 0; i < lines.length; i++) {
-        const trimmed = lines[i].trim();
-        if (!trimmed) {
-          closeListIfOpen();
-          continue;
-        }
-
-        if (trimmed === '@@CONTACT_BLOCK@@') {
-          closeListIfOpen();
-          htmlParts.push(contactHtmlPlaceholder);
-          continue;
-        }
-
-        if (trimmed.startsWith('# ')) {
-          closeListIfOpen();
-          htmlParts.push(`<h1>${formatInlineMarkdown(trimmed.slice(2))}</h1>`);
-        } else if (trimmed.startsWith('## ')) {
-          closeListIfOpen();
-          htmlParts.push(`<h2>${formatInlineMarkdown(trimmed.slice(3))}</h2>`);
-        } else if (trimmed.startsWith('### ')) {
-          closeListIfOpen();
-          htmlParts.push(`<h3>${formatInlineMarkdown(trimmed.slice(4))}</h3>`);
-        } else if (/^[-*]\s+/.test(trimmed)) {
-          if (!inList) {
-            htmlParts.push('<ul>');
-            inList = true;
+          if (!trimmed) {
+            closeList();
+            i++;
+            continue;
           }
-          htmlParts.push(`<li>${formatInlineMarkdown(trimmed.replace(/^[-*]\s+/, ''))}</li>`);
-        } else {
-          closeListIfOpen();
+
+          // Pass through <p class="contact">...</p> block safely
+          if (/^<p\s+class=["']contact["']\s*>/i.test(trimmed)) {
+            closeList();
+            const contactLines = [];
+            while (i < lines.length) {
+              contactLines.push(lines[i].trim());
+              if (/<\/p>/i.test(lines[i])) {
+                i++;
+                break;
+              }
+              i++;
+            }
+            htmlParts.push(contactLines.join(' '));
+            continue;
+          }
+
+          if (trimmed.startsWith('# ')) {
+            closeList();
+            htmlParts.push(`<h1>${formatInlineMarkdown(trimmed.slice(2))}</h1>`);
+            i++;
+            continue;
+          }
+
+          if (trimmed.startsWith('## ')) {
+            closeList();
+            htmlParts.push(`<h2>${formatInlineMarkdown(trimmed.slice(3))}</h2>`);
+            i++;
+            continue;
+          }
+
+          if (trimmed.startsWith('### ')) {
+            closeList();
+            htmlParts.push(`<h3>${formatInlineMarkdown(trimmed.slice(4))}</h3>`);
+            i++;
+            continue;
+          }
+
+          if (trimmed.startsWith('- ')) {
+            if (!inList) {
+              htmlParts.push('<ul>');
+              inList = true;
+            }
+            let itemHtml = formatInlineMarkdown(trimmed.slice(2));
+            // Check next line for indented Score or GPA detail
+            if (i + 1 < lines.length && /^\s{2,}/.test(lines[i + 1]) && !lines[i + 1].trim().startsWith('- ')) {
+              i++;
+              itemHtml += `<br /><span class="text-[0.92em]">${formatInlineMarkdown(lines[i].trim())}</span>`;
+            }
+            htmlParts.push(`<li>${itemHtml}</li>`);
+            i++;
+            continue;
+          }
+
+          closeList();
           htmlParts.push(`<p>${formatInlineMarkdown(trimmed)}</p>`);
+          i++;
         }
+
+        closeList();
+        return htmlParts.join('\n');
       }
 
-      closeListIfOpen();
-      return htmlParts.join('\n');
-    }
+      function buildJsonOutputSchemaExample() {
+        const schemaExample = {
+          summary: 'Tailored 2-3 sentence summary aligned to the job description...',
+          experience: [
+            {
+              role: 'Role Title',
+              company: '[REDACTED_COMPANY_1]',
+              location: '[REDACTED_LOCATION_1]',
+              bullets: [
+                'Tailored high-impact bullet point grounded strictly in source inventory.',
+              ],
+            },
+          ],
+          projects: [
+            {
+              name: 'Project Name',
+              bullets: [
+                'Tailored project outcome bullet point grounded strictly in source inventory.',
+              ],
+            },
+          ],
+          education: [
+            {
+              degree: 'Level and Major',
+              university: '[REDACTED_UNIVERSITY_1]',
+              location: '[REDACTED_LOCATION_1]',
+              gpa: 'n/X',
+            },
+          ],
+        };
 
-    // =========================================================================
-    // 10. TOAST & CLIPBOARD UTILITIES
-    // =========================================================================
-    let toastTimer = null;
+        return [
+          '',
+          '',
+          '### Required JSON Output Structure Example:',
+          '```json',
+          JSON.stringify(schemaExample, null, 2),
+          '```',
+        ].join('\n');
+      }
 
-    function showToast(message, isError = false) {
-      const toast = document.getElementById('toast');
-      const toastInner = document.getElementById('toastInner');
-      const toastIcon = document.getElementById('toastIcon');
-      const toastMessage = document.getElementById('toastMessage');
+      // =========================================================================
+      // 5. UI HELPERS (TOAST & CLIPBOARD)
+      // =========================================================================
+      let toastTimeout = null;
+      function showToast(message, isError = false) {
+        const toast = document.getElementById('toast');
+        const toastIcon = document.getElementById('toastIcon');
+        const toastMessage = document.getElementById('toastMessage');
 
-      toastMessage.textContent = message;
-      toastIcon.textContent = isError ? '!' : '✓';
-      toastInner.className = isError
-        ? 'flex items-center gap-2.5 px-4 py-3 rounded-xl shadow-lg bg-rose-600 text-white text-sm font-medium border border-rose-500'
-        : 'flex items-center gap-2.5 px-4 py-3 rounded-xl shadow-lg bg-slate-900 dark:bg-slate-800 text-white text-sm font-medium border border-slate-700/60';
-
-      toast.classList.remove('hidden');
-      requestAnimationFrame(() => {
-        toast.classList.remove('translate-y-2', 'opacity-0');
-      });
-
-      if (toastTimer) clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => {
-        toast.classList.add('translate-y-2', 'opacity-0');
-        setTimeout(() => toast.classList.add('hidden'), 300);
-      }, 3000);
-    }
-
-    function copyTextToClipboard(text, successMsg) {
-      const tempTextarea = document.createElement('textarea');
-      tempTextarea.value = text;
-      tempTextarea.style.position = 'fixed';
-      tempTextarea.style.opacity = '0';
-      document.body.appendChild(tempTextarea);
-      tempTextarea.select();
-      try {
-        document.execCommand('copy');
-        showToast(successMsg);
-      } catch (err) {
-        if (navigator.clipboard && navigator.clipboard.writeText) {
-          navigator.clipboard.writeText(text).then(() => showToast(successMsg));
+        toastMessage.textContent = message;
+        if (isError) {
+          toastIcon.textContent = '!';
+          toastIcon.className = 'text-rose-400 font-bold';
         } else {
-          showToast('Unable to copy automatically; please copy manually.', true);
+          toastIcon.textContent = '\u2713';
+          toastIcon.className = 'text-emerald-400 font-bold';
         }
-      } finally {
-        document.body.removeChild(tempTextarea);
-      }
-    }
 
-    // =========================================================================
-    // 11. UI EVENT HANDLERS, TABS & PDF PRINT WORKFLOW
-    // =========================================================================
-    const jobDescriptionInput = document.getElementById('jobDescriptionInput');
-    const resumeMarkdownInput = document.getElementById('resumeMarkdownInput');
-    const loadSampleBtn = document.getElementById('loadSampleBtn');
-    const renderPromptBtn = document.getElementById('renderPromptBtn');
-    const renderedPromptSection = document.getElementById('renderedPromptSection');
-    const renderedPromptOutput = document.getElementById('renderedPromptOutput');
-    const copyRenderedPromptBtn = document.getElementById('copyRenderedPromptBtn');
-    const copyRenderedPromptLabel = document.getElementById('copyRenderedPromptLabel');
-    const redactionBadges = document.getElementById('redactionBadges');
-    const jsonInputSection = document.getElementById('jsonInputSection');
-    const llmJsonInput = document.getElementById('llmJsonInput');
-    const jsonErrorBox = document.getElementById('jsonErrorBox');
-    const reconstructBtn = document.getElementById('reconstructBtn');
-    const finalOutputTabsCard = document.getElementById('finalOutputTabsCard');
-    const tabPreviewBtn = document.getElementById('tabPreviewBtn');
-    const tabRawMdBtn = document.getElementById('tabRawMdBtn');
-    const panelPreview = document.getElementById('panelPreview');
-    const panelRawMd = document.getElementById('panelRawMd');
-    const fontSizeSelect = document.getElementById('fontSizeSelect');
-    const printPdfBtn = document.getElementById('printPdfBtn');
-    const rawMarkdownOutput = document.getElementById('rawMarkdownOutput');
-    const copyRawMdBtn = document.getElementById('copyRawMdBtn');
-    const printableResumeArea = document.getElementById('printableResumeArea');
-    const resetAllBtn = document.getElementById('resetAllBtn');
-    const step2Badge = document.getElementById('step2Badge');
-    const step3Badge = document.getElementById('step3Badge');
+        toast.classList.remove('hidden');
+        requestAnimationFrame(() => {
+          toast.classList.remove('translate-y-2', 'opacity-0');
+        });
 
-    // Tab switching logic (HTML Rendered Preview vs Raw Markdown Output)
-    function activateOutputTab(tabName) {
-      if (tabName === 'preview') {
-        panelPreview.classList.remove('hidden');
-        panelRawMd.classList.add('hidden');
-        tabPreviewBtn.setAttribute('aria-selected', 'true');
-        tabRawMdBtn.setAttribute('aria-selected', 'false');
-        tabPreviewBtn.className =
-          'px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-sm transition cursor-pointer';
-        tabRawMdBtn.className =
-          'px-4 py-2 rounded-lg text-xs sm:text-sm font-medium text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition cursor-pointer';
-      } else {
-        panelRawMd.classList.remove('hidden');
-        panelPreview.classList.add('hidden');
-        tabRawMdBtn.setAttribute('aria-selected', 'true');
-        tabPreviewBtn.setAttribute('aria-selected', 'false');
-        tabRawMdBtn.className =
-          'px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-sm transition cursor-pointer';
-        tabPreviewBtn.className =
-          'px-4 py-2 rounded-lg text-xs sm:text-sm font-medium text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition cursor-pointer';
-      }
-    }
-
-    tabPreviewBtn.addEventListener('click', () => activateOutputTab('preview'));
-    tabRawMdBtn.addEventListener('click', () => activateOutputTab('raw'));
-
-    // Font Size Selector (10pt to 11pt)
-    fontSizeSelect.addEventListener('change', (e) => {
-      const selectedSize = e.target.value;
-      printableResumeArea.style.setProperty('--resume-font-size', selectedSize);
-      printableResumeArea.style.fontSize = selectedSize;
-    });
-
-    // Print / Download PDF (switches to preview tab first so printable area is visible)
-    printPdfBtn.addEventListener('click', () => {
-      activateOutputTab('preview');
-      const selectedSize = fontSizeSelect.value;
-      printableResumeArea.style.setProperty('--resume-font-size', selectedSize);
-      printableResumeArea.style.fontSize = selectedSize;
-      window.print();
-    });
-
-    // Load Sample Data (Saiba Momoi - Millennium Science School, Kivotos)
-    loadSampleBtn.addEventListener('click', () => {
-      jobDescriptionInput.value = SAMPLE_JOB_DESCRIPTION;
-      resumeMarkdownInput.value = SAMPLE_RESUME_MARKDOWN;
-      showToast('Loaded sample data for Saiba Momoi!');
-    });
-
-    // Clear All
-    resetAllBtn.addEventListener('click', () => {
-      jobDescriptionInput.value = '';
-      resumeMarkdownInput.value = '';
-      llmJsonInput.value = '';
-      appState.redactionMap = {};
-      appState.vault = {
-        name: '',
-        contactHtml: '',
-        experienceDates: [],
-        projectsMeta: [],
-        educationDates: [],
-      };
-
-      renderedPromptSection.classList.add('hidden');
-      jsonInputSection.classList.add('hidden');
-      finalOutputTabsCard.classList.add('hidden');
-      jsonErrorBox.classList.add('hidden');
-
-      step2Badge.className =
-        'flex items-center gap-3 px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200/80 dark:border-slate-800';
-      step2Badge.querySelector('span').className =
-        'w-7 h-7 rounded-full bg-slate-300 dark:bg-slate-700 text-slate-700 dark:text-slate-300 text-xs font-bold flex items-center justify-center shrink-0';
-
-      step3Badge.className =
-        'flex items-center gap-3 px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200/80 dark:border-slate-800';
-      step3Badge.querySelector('span').className =
-        'w-7 h-7 rounded-full bg-slate-300 dark:bg-slate-700 text-slate-700 dark:text-slate-300 text-xs font-bold flex items-center justify-center shrink-0';
-
-      showToast('All fields and outputs cleared');
-    });
-
-    // Step 1 -> Step 2: Parse MD, Omit PII/Dates/Links, Redact Entities, Render Prompt
-    renderPromptBtn.addEventListener('click', () => {
-      const jdText = jobDescriptionInput.value.trim();
-      const mdText = resumeMarkdownInput.value.trim();
-
-      if (!mdText) {
-        showToast('Please paste your Markdown resume inventory first.', true);
-        resumeMarkdownInput.focus();
-        return;
+        if (toastTimeout) clearTimeout(toastTimeout);
+        toastTimeout = setTimeout(() => {
+          toast.classList.add('translate-y-2', 'opacity-0');
+          setTimeout(() => toast.classList.add('hidden'), 300);
+        }, 2800);
       }
 
-      const parsedResume = parseResumeMarkdown(mdText);
-      const redactedPayload = buildRedactedPromptPayload(parsedResume);
-
-      // Render Redaction & Omission Vault Summary Badges
-      redactionBadges.innerHTML = '';
-
-      // Omission summary pills
-      if (appState.vault.name || appState.vault.contactHtml) {
-        const piiBadge = document.createElement('span');
-        piiBadge.className =
-          'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-800 dark:bg-slate-900 border border-slate-600 text-xs font-mono text-slate-100';
-        piiBadge.innerHTML = `<strong class="text-emerald-400">OMITTED</strong> <span>Name &amp; Contact Block</span>`;
-        redactionBadges.appendChild(piiBadge);
+      function copyTextToClipboard(text) {
+        const helper = document.createElement('textarea');
+        helper.value = text;
+        helper.setAttribute('readonly', '');
+        helper.style.position = 'fixed';
+        helper.style.top = '-9999px';
+        document.body.appendChild(helper);
+        helper.select();
+        let success = false;
+        try {
+          success = document.execCommand('copy');
+        } catch (err) {
+          success = false;
+        }
+        document.body.removeChild(helper);
+        return success;
       }
 
-      const totalDatesCount =
-        appState.vault.experienceDates.filter(Boolean).length +
-        appState.vault.projectsMeta.filter((p) => p.dates).length +
-        appState.vault.educationDates.filter(Boolean).length;
-      if (totalDatesCount > 0) {
-        const dateBadge = document.createElement('span');
-        dateBadge.className =
-          'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-800 dark:bg-slate-900 border border-slate-600 text-xs font-mono text-slate-100';
-        dateBadge.innerHTML = `<strong class="text-emerald-400">OMITTED</strong> <span>${totalDatesCount} Date Range(s)</span>`;
-        redactionBadges.appendChild(dateBadge);
+      // =========================================================================
+      // 6. DOM REFERENCES & DYNAMIC TEMPLATE FIELD ADAPTER
+      // =========================================================================
+      document.title = APP_NAME;
+      const headerAppTitleEl = document.getElementById('headerAppTitle');
+      if (headerAppTitleEl) headerAppTitleEl.textContent = APP_NAME;
+
+      const inputGrid = document.getElementById('inputGrid');
+      const jobDescriptionCard = document.getElementById('jobDescriptionCard');
+      const jobDescriptionSkippedCard = document.getElementById('jobDescriptionSkippedCard');
+      const customVariablesPanel = document.getElementById('customVariablesPanel');
+      const customVariablesFields = document.getElementById('customVariablesFields');
+      const customTemplateBadge = document.getElementById('customTemplateBadge');
+      const printRoot = document.getElementById('print-root');
+
+      const jobDescriptionInput = document.getElementById('jobDescriptionInput');
+      const resumeMarkdownInput = document.getElementById('resumeMarkdownInput');
+      const renderedPromptSection = document.getElementById('renderedPromptSection');
+      const renderedPromptOutput = document.getElementById('renderedPromptOutput');
+      const redactionVaultBadges = document.getElementById('redactionVaultBadges');
+      const reconstructSection = document.getElementById('reconstructSection');
+      const llmJsonInput = document.getElementById('llmJsonInput');
+      const finalOutputTabsCard = document.getElementById('finalOutputTabsCard');
+      const printableResumeArea = document.getElementById('printableResumeArea');
+      const rawMarkdownOutput = document.getElementById('rawMarkdownOutput');
+      const fontSizeSelect = document.getElementById('fontSizeSelect');
+
+      function extractTemplateVariables(templateStr) {
+        const reserved = new Set(['job_description', 'resume_inventory', 'input']);
+        const customVars = [];
+        const seenCustom = new Set();
+        let hasJobDescription = false;
+        let hasResumeInventory = false;
+        let hasInput = false;
+
+        const tokenRegex = new RegExp('\\{\\{\\s*([a-zA-Z0-9_]+)\\s*\\}\\}', 'g');
+        let match;
+        while ((match = tokenRegex.exec(templateStr)) !== null) {
+          const varName = match[1];
+          if (varName === 'job_description') {
+            hasJobDescription = true;
+          } else if (varName === 'resume_inventory') {
+            hasResumeInventory = true;
+          } else if (varName === 'input') {
+            hasInput = true;
+          } else if (!reserved.has(varName) && !seenCustom.has(varName)) {
+            seenCustom.add(varName);
+            customVars.push(varName);
+          }
+        }
+
+        return {
+          hasJobDescription,
+          hasResumeInventory,
+          hasInput,
+          customVars,
+        };
       }
 
-      const linksCount = appState.vault.projectsMeta.filter((p) => p.link).length;
-      if (linksCount > 0) {
-        const linkBadge = document.createElement('span');
-        linkBadge.className =
-          'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-800 dark:bg-slate-900 border border-slate-600 text-xs font-mono text-slate-100';
-        linkBadge.innerHTML = `<strong class="text-emerald-400">OMITTED</strong> <span>${linksCount} Project URL(s)</span>`;
-        redactionBadges.appendChild(linkBadge);
+      function adaptFormToActiveTemplate() {
+        const info = extractTemplateVariables(activePromptTemplate);
+        const needsJobDescription = info.hasJobDescription || info.hasInput;
+
+        if (needsJobDescription) {
+          jobDescriptionCard.classList.remove('hidden');
+          jobDescriptionSkippedCard.classList.add('hidden');
+        } else {
+          jobDescriptionCard.classList.add('hidden');
+          jobDescriptionSkippedCard.classList.remove('hidden');
+        }
+        inputGrid.className = 'grid grid-cols-1 lg:grid-cols-2 gap-6';
+
+        if (info.customVars.length > 0) {
+          customVariablesPanel.classList.remove('hidden');
+          customVariablesFields.innerHTML = '';
+
+          info.customVars.forEach((varName) => {
+            if (!(varName in customVariableValues)) {
+              customVariableValues[varName] = '';
+            }
+
+            const wrapper = document.createElement('div');
+            wrapper.className = 'flex flex-col';
+
+            const label = document.createElement('label');
+            label.setAttribute('for', `customVar_${varName}`);
+            label.className = 'text-xs font-semibold font-mono text-slate-700 dark:text-slate-300 mb-1.5';
+            label.textContent = `{{${varName}}}`;
+
+            const input = document.createElement('input');
+            input.id = `customVar_${varName}`;
+            input.type = 'text';
+            input.value = customVariableValues[varName];
+            input.placeholder = `Value for {{${varName}}}...`;
+            input.className =
+              'rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-950/70 px-3 py-2 text-xs sm:text-sm text-slate-800 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:bg-white dark:focus:bg-slate-950 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 outline-none transition';
+            input.addEventListener('input', (e) => {
+              customVariableValues[varName] = e.target.value;
+            });
+
+            wrapper.appendChild(label);
+            wrapper.appendChild(input);
+            customVariablesFields.appendChild(wrapper);
+          });
+        } else {
+          customVariablesPanel.classList.add('hidden');
+          customVariablesFields.innerHTML = '';
+        }
+
+        if (activePromptTemplate.trim() !== DEFAULT_PROMPT_TEMPLATE.trim()) {
+          customTemplateBadge.classList.remove('hidden');
+        } else {
+          customTemplateBadge.classList.add('hidden');
+        }
       }
 
-      // Token redaction pills (companies, universities, locations)
-      const entries = Object.entries(appState.redactionMap);
-      entries.forEach(([token, realName]) => {
-        const badge = document.createElement('span');
-        badge.className =
-          'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white dark:bg-slate-900 border border-amber-300 dark:border-amber-700/70 text-xs font-mono text-slate-800 dark:text-slate-200';
-        badge.innerHTML = `<strong class="text-amber-700 dark:text-amber-400">${escapeHtml(token)}</strong> <span class="text-slate-400 dark:text-slate-500">→</span> <span>${escapeHtml(realName)}</span>`;
-        redactionBadges.appendChild(badge);
+      function renderVaultBadges() {
+        redactionVaultBadges.innerHTML = '';
+        const pills = [];
+
+        if (localVault.header.name) {
+          pills.push({ label: 'Name', value: localVault.header.name, color: 'indigo' });
+        }
+        if (localVault.header.contactHtml) {
+          pills.push({ label: 'Contact Block', value: 'Stripped & Saved', color: 'indigo' });
+        }
+
+        const totalDates =
+          localVault.dates.experience.filter(Boolean).length +
+          localVault.dates.projects.filter(Boolean).length +
+          localVault.dates.education.filter(Boolean).length;
+        if (totalDates > 0) {
+          pills.push({ label: 'Dates Omitted', value: `${totalDates} ranges`, color: 'amber' });
+        }
+
+        const totalLinks = localVault.projectLinks.filter(Boolean).length;
+        if (totalLinks > 0) {
+          pills.push({ label: 'Project URLs', value: `${totalLinks} links`, color: 'amber' });
+        }
+
+        Object.entries(localVault.tokenToCompany).forEach(([tok, orig]) => {
+          pills.push({ label: tok, value: orig, color: 'emerald' });
+        });
+
+        Object.entries(localVault.tokenToUniversity).forEach(([tok, orig]) => {
+          pills.push({ label: tok, value: orig, color: 'emerald' });
+        });
+
+        Object.entries(localVault.tokenToLocation).forEach(([tok, orig]) => {
+          pills.push({ label: tok, value: orig, color: 'slate' });
+        });
+
+        if (pills.length === 0) {
+          redactionVaultBadges.innerHTML =
+            '<span class="text-xs text-slate-400">No sensitive entities detected.</span>';
+          return;
+        }
+
+        pills.forEach((item) => {
+          const span = document.createElement('span');
+          span.className =
+            'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-mono bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300';
+          span.innerHTML = `<strong class="text-indigo-600 dark:text-indigo-400">${escapeHtml(item.label)}:</strong> <span>${escapeHtml(item.value)}</span>`;
+          redactionVaultBadges.appendChild(span);
+        });
+      }
+
+      // =========================================================================
+      // 7. EVENT LISTENERS
+      // =========================================================================
+      // Dark Mode Toggle
+      document.getElementById('themeToggleBtn').addEventListener('click', () => {
+        const isDark = document.documentElement.classList.toggle('dark');
+        try {
+          localStorage.setItem('resume_redactor_theme', isDark ? 'dark' : 'light');
+        } catch (e) {}
       });
 
-      const safeJdText = jdText || '(No job description provided)';
-      const serializedResumeJson = JSON.stringify(redactedPayload, null, 2);
-      const combinedInputJson = JSON.stringify(
-        {
-          job_description: safeJdText,
-          resume_inventory: redactedPayload,
-        },
-        null,
-        2
-      );
+      // Output Tabs Switching
+      const tabPreviewBtn = document.getElementById('tabPreviewBtn');
+      const tabRawMdBtn = document.getElementById('tabRawMdBtn');
+      const panelPreview = document.getElementById('panelPreview');
+      const panelRawMd = document.getElementById('panelRawMd');
 
-      let renderedPrompt = PROMPT_TEMPLATE
-        .replace(/\{\{\s*job_description\s*\}\}/g, () => safeJdText)
-        .replace(/\{\{\s*resume_inventory\s*\}\}/g, () => serializedResumeJson)
-        .replace(/\{\{\s*input\s*\}\}/g, () => combinedInputJson);
-
-      renderedPrompt += buildJsonOutputSchemaExample();
-
-      renderedPromptOutput.value = renderedPrompt;
-      copyRenderedPromptLabel.textContent = 'Copy Rendered Prompt';
-      renderedPromptSection.classList.remove('hidden');
-
-      step2Badge.className =
-        'flex items-center gap-3 px-3 py-2 rounded-xl bg-indigo-50/70 dark:bg-indigo-950/50 border border-indigo-100 dark:border-indigo-900/70';
-      step2Badge.querySelector('span').className =
-        'w-7 h-7 rounded-full bg-indigo-600 text-white text-xs font-bold flex items-center justify-center shrink-0';
-
-      renderedPromptSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      showToast('Prompt rendered! Contact, dates & links stripped; entities redacted.');
-    });
-
-    // Step 2 -> Step 3: Copy Rendered Prompt & Unlock Step 3
-    copyRenderedPromptBtn.addEventListener('click', () => {
-      const textToCopy = renderedPromptOutput.value;
-      if (!textToCopy) return;
-
-      copyTextToClipboard(textToCopy, 'Copied! Paste the LLM JSON response in Step 3.');
-      copyRenderedPromptLabel.textContent = 'Copied!';
-      setTimeout(() => {
-        copyRenderedPromptLabel.textContent = 'Copy Rendered Prompt';
-      }, 2500);
-
-      jsonInputSection.classList.remove('hidden');
-
-      step3Badge.className =
-        'flex items-center gap-3 px-3 py-2 rounded-xl bg-emerald-50/80 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-800/70';
-      step3Badge.querySelector('span').className =
-        'w-7 h-7 rounded-full bg-emerald-600 text-white text-xs font-bold flex items-center justify-center shrink-0';
-
-      setTimeout(() => {
-        jsonInputSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
-        llmJsonInput.focus();
-      }, 150);
-    });
-
-    // Step 3: Reconstruct Unredacted Resume into Tabbed Preview & Raw MD
-    reconstructBtn.addEventListener('click', () => {
-      jsonErrorBox.classList.add('hidden');
-      let rawInput = llmJsonInput.value.trim();
-
-      if (!rawInput) {
-        jsonErrorBox.textContent = 'Please paste the JSON response from your LLM before reconstructing.';
-        jsonErrorBox.classList.remove('hidden');
-        return;
+      function activateOutputTab(tabName) {
+        if (tabName === 'preview') {
+          panelPreview.classList.remove('hidden');
+          panelRawMd.classList.add('hidden');
+          tabPreviewBtn.setAttribute('aria-selected', 'true');
+          tabRawMdBtn.setAttribute('aria-selected', 'false');
+          tabPreviewBtn.className =
+            'px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-xs transition cursor-pointer';
+          tabRawMdBtn.className =
+            'px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition cursor-pointer';
+        } else {
+          panelPreview.classList.add('hidden');
+          panelRawMd.classList.remove('hidden');
+          tabPreviewBtn.setAttribute('aria-selected', 'false');
+          tabRawMdBtn.setAttribute('aria-selected', 'true');
+          tabRawMdBtn.className =
+            'px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-xs transition cursor-pointer';
+          tabPreviewBtn.className =
+            'px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition cursor-pointer';
+        }
       }
 
-      rawInput = rawInput
-        .replace(/^```(?:json)?\s*/i, '')
-        .replace(/\s*```$/i, '')
-        .trim();
+      tabPreviewBtn.addEventListener('click', () => activateOutputTab('preview'));
+      tabRawMdBtn.addEventListener('click', () => activateOutputTab('raw'));
 
-      let parsedAiJson;
-      try {
-        parsedAiJson = JSON.parse(rawInput);
-      } catch (err) {
-        jsonErrorBox.textContent = `Invalid JSON syntax: ${err.message}`;
-        jsonErrorBox.classList.remove('hidden');
-        return;
+      // Font Size Selector (10pt - 11pt)
+      fontSizeSelect.addEventListener('change', () => {
+        const size = fontSizeSelect.value;
+        printableResumeArea.style.setProperty('--resume-font-size', size);
+        printableResumeArea.style.fontSize = size;
+        printRoot.style.setProperty('--resume-font-size', size);
+        printRoot.style.fontSize = size;
+      });
+
+      // Print / Download PDF (syncs dedicated #print-root cleanly to prevent blank pages)
+      document.getElementById('printPdfBtn').addEventListener('click', () => {
+        activateOutputTab('preview');
+        const selectedSize = fontSizeSelect.value;
+        printableResumeArea.style.setProperty('--resume-font-size', selectedSize);
+        printableResumeArea.style.fontSize = selectedSize;
+
+        printRoot.innerHTML = printableResumeArea.innerHTML;
+        printRoot.style.setProperty('--resume-font-size', selectedSize);
+        printRoot.style.fontSize = selectedSize;
+
+        window.print();
+      });
+
+      // Prompt Template Modal Controls
+      const openPromptTemplateBtn = document.getElementById('openPromptTemplateBtn');
+      const promptTemplateModal = document.getElementById('promptTemplateModal');
+      const closePromptTemplateBtn = document.getElementById('closePromptTemplateBtn');
+      const cancelPromptTemplateBtn = document.getElementById('cancelPromptTemplateBtn');
+      const resetPromptTemplateBtn = document.getElementById('resetPromptTemplateBtn');
+      const savePromptTemplateBtn = document.getElementById('savePromptTemplateBtn');
+      const promptTemplateEditorInput = document.getElementById('promptTemplateEditorInput');
+
+      function openPromptModal() {
+        promptTemplateEditorInput.value = activePromptTemplate;
+        promptTemplateModal.classList.remove('hidden');
+        promptTemplateEditorInput.focus();
       }
 
-      const resumePayload = parsedAiJson.resume_inventory || parsedAiJson.resume || parsedAiJson;
-      const fullyRestoredResume = restoreFullResumeFromAiJson(resumePayload);
+      function closePromptModal() {
+        promptTemplateModal.classList.add('hidden');
+      }
 
-      const finalMarkdown = serializeResumeToMarkdown(fullyRestoredResume);
-      rawMarkdownOutput.value = finalMarkdown;
+      openPromptTemplateBtn.addEventListener('click', openPromptModal);
+      closePromptTemplateBtn.addEventListener('click', closePromptModal);
+      cancelPromptTemplateBtn.addEventListener('click', closePromptModal);
 
-      printableResumeArea.innerHTML = renderMarkdownToHtml(finalMarkdown);
-      const currentFontSize = fontSizeSelect.value;
-      printableResumeArea.style.setProperty('--resume-font-size', currentFontSize);
-      printableResumeArea.style.fontSize = currentFontSize;
+      promptTemplateModal.addEventListener('click', (e) => {
+        if (e.target === promptTemplateModal) {
+          closePromptModal();
+        }
+      });
 
-      finalOutputTabsCard.classList.remove('hidden');
-      activateOutputTab('preview');
-      finalOutputTabsCard.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      showToast('Resume reconstructed with all original details restored!');
-    });
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && !promptTemplateModal.classList.contains('hidden')) {
+          closePromptModal();
+        }
+      });
 
-    // Copy Raw Markdown Output
-    copyRawMdBtn.addEventListener('click', () => {
-      const md = rawMarkdownOutput.value;
-      if (!md) return;
-      copyTextToClipboard(md, 'Raw Markdown resume copied to clipboard!');
-    });
-  </script>
-</body>
+      resetPromptTemplateBtn.addEventListener('click', () => {
+        promptTemplateEditorInput.value = DEFAULT_PROMPT_TEMPLATE;
+        showToast('Editor reset to default prompt template');
+      });
+
+      savePromptTemplateBtn.addEventListener('click', () => {
+        const nextTemplate = promptTemplateEditorInput.value;
+        if (!nextTemplate.trim()) {
+          showToast('Prompt template cannot be empty.', true);
+          promptTemplateEditorInput.focus();
+          return;
+        }
+        activePromptTemplate = nextTemplate;
+        adaptFormToActiveTemplate();
+        closePromptModal();
+        showToast('Prompt template saved and applied!');
+      });
+
+      document.querySelectorAll('.insert-token-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const token = btn.getAttribute('data-insert-token') || '';
+          const start = promptTemplateEditorInput.selectionStart || 0;
+          const end = promptTemplateEditorInput.selectionEnd || 0;
+          const current = promptTemplateEditorInput.value;
+          promptTemplateEditorInput.value =
+            current.slice(0, start) + token + current.slice(end);
+          promptTemplateEditorInput.focus();
+          const newPos = start + token.length;
+          promptTemplateEditorInput.setSelectionRange(newPos, newPos);
+        });
+      });
+
+      // Load Sample Data (Saiba Momoi - Millennium Science School, Kivotos)
+      document.getElementById('loadSampleBtn').addEventListener('click', () => {
+        jobDescriptionInput.value = SAMPLE_JOB_DESCRIPTION;
+        resumeMarkdownInput.value = SAMPLE_RESUME_MARKDOWN;
+        showToast('Loaded sample data (Saiba Momoi)');
+      });
+
+      // Clear All
+      document.getElementById('clearAllBtn').addEventListener('click', () => {
+        jobDescriptionInput.value = '';
+        resumeMarkdownInput.value = '';
+        renderedPromptOutput.value = '';
+        llmJsonInput.value = '';
+        rawMarkdownOutput.value = '';
+        printableResumeArea.innerHTML = '';
+        printRoot.innerHTML = '';
+        renderedPromptSection.classList.add('hidden');
+        reconstructSection.classList.add('hidden');
+        finalOutputTabsCard.classList.add('hidden');
+        showToast('All inputs and outputs cleared');
+      });
+
+      // Step 1 -> Step 2: Redact & Render Prompt
+      document.getElementById('generatePromptBtn').addEventListener('click', () => {
+        const mdText = resumeMarkdownInput.value.trim();
+        const jdText = jobDescriptionInput.value.trim();
+
+        if (!mdText) {
+          showToast('Please paste your Resume Inventory in Markdown first.', true);
+          resumeMarkdownInput.focus();
+          return;
+        }
+
+        const parsedResume = parseResumeMarkdown(mdText);
+        const redactedPayload = redactResumeObject(parsedResume);
+
+        const safeJdText = jdText || '(No job description provided)';
+        const serializedResumeJson = JSON.stringify(redactedPayload, null, 2);
+        const combinedInputJson = JSON.stringify(
+          {
+            job_description: safeJdText,
+            resume_inventory: redactedPayload,
+          },
+          null,
+          2
+        );
+
+        let renderedPrompt = activePromptTemplate
+          .replace(new RegExp('\\{\\{\\s*job_description\\s*\\}\\}', 'g'), () => safeJdText)
+          .replace(new RegExp('\\{\\{\\s*resume_inventory\\s*\\}\\}', 'g'), () => serializedResumeJson)
+          .replace(new RegExp('\\{\\{\\s*input\\s*\\}\\}', 'g'), () => combinedInputJson);
+
+        Object.keys(customVariableValues).forEach((varName) => {
+          const val = customVariableValues[varName] || '';
+          const escapedVarName = escapeRegex(varName);
+          const pattern = new RegExp('\\{\\{\\s*' + escapedVarName + '\\s*\\}\\}', 'g');
+          renderedPrompt = renderedPrompt.replace(pattern, () => val);
+        });
+
+        renderedPrompt += buildJsonOutputSchemaExample();
+
+        renderedPromptOutput.value = renderedPrompt;
+        renderVaultBadges();
+
+        renderedPromptSection.classList.remove('hidden');
+        renderedPromptSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        showToast('Prompt rendered with PII, dates, links & entities redacted!');
+      });
+
+      // Copy Rendered Prompt & Reveal Step 3
+      document.getElementById('copyPromptBtn').addEventListener('click', () => {
+        const promptText = renderedPromptOutput.value;
+        if (!promptText.trim()) return;
+
+        copyTextToClipboard(promptText);
+        reconstructSection.classList.remove('hidden');
+        reconstructSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        showToast('Rendered prompt copied! Step 3 unlocked below.');
+      });
+
+      // Step 3: Unredact JSON & Render Final Resume
+      document.getElementById('reconstructBtn').addEventListener('click', () => {
+        let rawJson = llmJsonInput.value.trim();
+        if (!rawJson) {
+          showToast('Please paste the JSON response from your LLM.', true);
+          llmJsonInput.focus();
+          return;
+        }
+
+        // Strip optional ```json ... ``` fences
+        rawJson = rawJson
+          .replace(/^```(?:json)?\s*/i, '')
+          .replace(/\s*```$/i, '')
+          .trim();
+
+        let parsedJson;
+        try {
+          parsedJson = JSON.parse(rawJson);
+        } catch (err) {
+          showToast('Invalid JSON format: ' + err.message, true);
+          return;
+        }
+
+        const fullyRestoredResume = restoreResumeObject(parsedJson);
+        const finalMarkdown = serializeResumeToMarkdown(fullyRestoredResume);
+        rawMarkdownOutput.value = finalMarkdown;
+
+        const renderedHtml = renderMarkdownToHtml(finalMarkdown);
+        printableResumeArea.innerHTML = renderedHtml;
+        printRoot.innerHTML = renderedHtml;
+
+        const currentFontSize = fontSizeSelect.value;
+        printableResumeArea.style.setProperty('--resume-font-size', currentFontSize);
+        printableResumeArea.style.fontSize = currentFontSize;
+        printRoot.style.setProperty('--resume-font-size', currentFontSize);
+        printRoot.style.fontSize = currentFontSize;
+
+        finalOutputTabsCard.classList.remove('hidden');
+        activateOutputTab('preview');
+        finalOutputTabsCard.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        showToast('Resume reconstructed with all original details restored!');
+      });
+
+      // Copy Raw Markdown Output
+      document.getElementById('copyRawMdBtn').addEventListener('click', () => {
+        const md = rawMarkdownOutput.value;
+        if (!md.trim()) return;
+        copyTextToClipboard(md);
+        showToast('Final Markdown copied to clipboard!');
+      });
+
+      // Initialize dynamic form adaptation for default template
+      adaptFormToActiveTemplate();
+    </script>
+  </body>
 </html>
