@@ -1,0 +1,638 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Resume Prompt Redactor &amp; Reconstructor</title>
+  <!-- Tailwind CSS via CDN (sole external dependency) -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+    };
+  </script>
+  <script>
+    // Apply saved or system theme immediately to avoid flash of unstyled theme
+    (function () {
+      const savedTheme = localStorage.getItem('resumePromptTheme');
+      const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+      if (savedTheme === 'dark' || (!savedTheme && prefersDark)) {
+        document.documentElement.classList.add('dark');
+      } else {
+        document.documentElement.classList.remove('dark');
+      }
+    })();
+  </script>
+  <style>
+    /* Custom typography & resume document preview styling (Light & Dark Modes) */
+    .resume-preview h2 {
+      font-size: 1.1rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: #1e293b;
+      border-bottom: 1.5px solid #cbd5e1;
+      padding-bottom: 0.25rem;
+      margin-top: 1.25rem;
+      margin-bottom: 0.65rem;
+    }
+    html.dark .resume-preview h2 {
+      color: #f1f5f9;
+      border-bottom-color: #334155;
+    }
+    .resume-preview h2:first-child {
+      margin-top: 0;
+    }
+    .resume-preview h3 {
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: #0f172a;
+      margin-top: 0.85rem;
+      margin-bottom: 0.25rem;
+    }
+    html.dark .resume-preview h3 {
+      color: #f8fafc;
+    }
+    .resume-preview p {
+      font-size: 0.875rem;
+      line-height: 1.55;
+      color: #334155;
+      margin-bottom: 0.4rem;
+    }
+    html.dark .resume-preview p {
+      color: #cbd5e1;
+    }
+    .resume-preview ul {
+      list-style-type: disc;
+      padding-left: 1.25rem;
+      margin-top: 0.25rem;
+      margin-bottom: 0.5rem;
+      font-size: 0.875rem;
+      color: #334155;
+    }
+    html.dark .resume-preview ul {
+      color: #cbd5e1;
+    }
+    .resume-preview ul ul {
+      list-style-type: circle;
+      margin-top: 0.15rem;
+      margin-bottom: 0.25rem;
+    }
+    .resume-preview li {
+      margin-bottom: 0.2rem;
+      line-height: 1.5;
+    }
+    .resume-preview a {
+      color: #4f46e5;
+      text-decoration: underline;
+    }
+    html.dark .resume-preview a {
+      color: #818cf8;
+    }
+    .resume-preview em {
+      color: #475569;
+    }
+    html.dark .resume-preview em {
+      color: #94a3b8;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 font-sans antialiased min-h-screen transition-colors duration-200">
+  <!-- Toast Notification Banner -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden transform transition-all duration-300 translate-y-2 opacity-0">
+    <div id="toastInner" class="flex items-center gap-2.5 px-4 py-3 rounded-xl shadow-lg bg-slate-900 dark:bg-slate-800 text-white text-sm font-medium border border-slate-700/60">
+      <span id="toastIcon">✓</span>
+      <span id="toastMessage">Action completed</span>
+    </div>
+  </div>
+
+  <!-- Header -->
+  <header class="bg-white/95 dark:bg-slate-900/95 backdrop-blur border-b border-slate-200 dark:border-slate-800 sticky top-0 z-30 transition-colors duration-200">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+      <div>
+        <div class="flex items-center gap-2.5">
+          <span class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-indigo-600 text-white font-bold text-sm shadow-sm">
+            AI
+          </span>
+          <h1 class="text-lg sm:text-xl font-bold text-slate-900 dark:text-white tracking-tight">
+            Resume Prompt Redactor &amp; Reconstructor
+          </h1>
+        </div>
+        <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-0.5">
+          Parse Markdown inventory, redact company &amp; university names, render your prompt, and restore tailored output.
+        </p>
+      </div>
+      <div class="flex items-center gap-2.5">
+        <button
+          id="themeToggleBtn"
+          type="button"
+          aria-label="Toggle Dark Mode"
+          class="inline-flex items-center gap-2 px-3.5 py-2 text-xs sm:text-sm font-medium rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700/80 transition cursor-pointer"
+        >
+          <!-- Sun Icon (shown in dark mode) -->
+          <svg id="sunIcon" class="w-4 h-4 hidden dark:block text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+          </svg>
+          <!-- Moon Icon (shown in light mode) -->
+          <svg id="moonIcon" class="w-4 h-4 block dark:hidden text-slate-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
+          </svg>
+          <span id="themeToggleLabel">Dark Mode</span>
+        </button>
+        <button
+          id="resetAllBtn"
+          type="button"
+          class="px-3.5 py-2 text-xs sm:text-sm font-medium rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-800/70 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition cursor-pointer"
+        >
+          Reset All
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-8">
+    <!-- Step Progress Indicator -->
+    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 bg-white dark:bg-slate-900 p-3.5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm transition-colors">
+      <div class="flex items-center gap-3 px-3 py-2 rounded-xl bg-indigo-50/70 dark:bg-indigo-950/50 border border-indigo-100 dark:border-indigo-900/70">
+        <span class="w-7 h-7 rounded-full bg-indigo-600 text-white text-xs font-bold flex items-center justify-center shrink-0">1</span>
+        <div>
+          <p class="text-xs font-semibold text-indigo-950 dark:text-indigo-200">Input &amp; Redact</p>
+          <p class="text-[11px] text-indigo-700 dark:text-indigo-400">Job Description &amp; MD Inventory</p>
+        </div>
+      </div>
+      <div id="step2Badge" class="flex items-center gap-3 px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200/80 dark:border-slate-800">
+        <span class="w-7 h-7 rounded-full bg-slate-300 dark:bg-slate-700 text-slate-700 dark:text-slate-300 text-xs font-bold flex items-center justify-center shrink-0">2</span>
+        <div>
+          <p class="text-xs font-semibold text-slate-700 dark:text-slate-300">Render &amp; Copy Prompt</p>
+          <p class="text-[11px] text-slate-500 dark:text-slate-400">Appends JSON schema example</p>
+        </div>
+      </div>
+      <div id="step3Badge" class="flex items-center gap-3 px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200/80 dark:border-slate-800">
+        <span class="w-7 h-7 rounded-full bg-slate-300 dark:bg-slate-700 text-slate-700 dark:text-slate-300 text-xs font-bold flex items-center justify-center shrink-0">3</span>
+        <div>
+          <p class="text-xs font-semibold text-slate-700 dark:text-slate-300">Paste JSON &amp; Reconstruct</p>
+          <p class="text-[11px] text-slate-500 dark:text-slate-400">Unredacted MD + HTML preview</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- STEP 1: Side-by-Side Inputs -->
+    <section class="space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <!-- Target Job Description Input -->
+        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm p-5 sm:p-6 flex flex-col transition-colors">
+          <div class="flex items-center justify-between mb-2">
+            <label for="jobDescriptionInput" class="text-sm font-semibold text-slate-800 dark:text-slate-100 flex items-center gap-2">
+              <span class="w-2 h-2 rounded-full bg-indigo-500"></span>
+              Target Job Description
+            </label>
+            <span class="text-xs text-slate-400 dark:text-slate-500 font-mono">{{job_description}}</span>
+          </div>
+          <p class="text-xs text-slate-500 dark:text-slate-400 mb-3">
+            Paste the job posting requirements, responsibilities, and desired skills.
+          </p>
+          <textarea
+            id="jobDescriptionInput"
+            rows="14"
+            placeholder="Paste the target job description here..."
+            class="w-full flex-1 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-950/70 p-3.5 text-sm text-slate-800 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:bg-white dark:focus:bg-slate-950 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 outline-none transition resize-y"
+          ></textarea>
+        </div>
+
+        <!-- Resume Inventory (Markdown) Input (Empty by default with format placeholder) -->
+        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm p-5 sm:p-6 flex flex-col transition-colors">
+          <div class="flex items-center justify-between mb-2">
+            <label for="resumeMarkdownInput" class="text-sm font-semibold text-slate-800 dark:text-slate-100 flex items-center gap-2">
+              <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+              Resume Inventory (Markdown)
+            </label>
+            <span class="text-xs font-mono text-slate-400 dark:text-slate-500">{{resume_inventory}}</span>
+          </div>
+          <p class="text-xs text-slate-500 dark:text-slate-400 mb-3">
+            Paste your Markdown resume inventory using <code class="px-1 py-0.5 bg-slate-100 dark:bg-slate-800 rounded text-slate-700 dark:text-slate-300">## Summary</code>, <code class="px-1 py-0.5 bg-slate-100 dark:bg-slate-800 rounded text-slate-700 dark:text-slate-300">## Experience</code>, <code class="px-1 py-0.5 bg-slate-100 dark:bg-slate-800 rounded text-slate-700 dark:text-slate-300">## Projects</code>, and <code class="px-1 py-0.5 bg-slate-100 dark:bg-slate-800 rounded text-slate-700 dark:text-slate-300">## Education</code>.
+          </p>
+          <textarea
+            id="resumeMarkdownInput"
+            rows="14"
+            placeholder="## Summary
+Your professional summary...
+
+## Experience
+### **Role** | **Company Name, Location** | *Mo YYYY – Mo YYYY*
+- bullet point 1
+- bullet point 2
+
+## Projects
+### [**Project Name 1**](https://link-if-available) | *Mo YYYY – Mo YYYY*
+- Project situation/task/achievement/result
+
+## Education
+- **Level and Major** | University Name, Location | *Mo YYYY – Mo YYYY*
+Score or GPA: n/X"
+            class="w-full flex-1 font-mono text-xs sm:text-[13px] leading-relaxed rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-950/70 p-3.5 text-slate-800 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:bg-white dark:focus:bg-slate-950 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 outline-none transition resize-y"
+          ></textarea>
+        </div>
+      </div>
+
+      <!-- Generate Action Bar -->
+      <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 transition-colors">
+        <div class="text-xs text-slate-500 dark:text-slate-400">
+          Company and university names are automatically masked with reversible tokens (e.g., <code class="font-mono text-slate-700 dark:text-slate-300">[REDACTED_COMPANY_1]</code>) before injecting into your prompt.
+        </div>
+        <button
+          id="renderPromptBtn"
+          type="button"
+          class="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 active:bg-indigo-800 text-white font-semibold text-sm shadow-md shadow-indigo-600/20 transition cursor-pointer shrink-0"
+        >
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
+          </svg>
+          Generate Rendered Prompt
+        </button>
+      </div>
+    </section>
+
+    <!-- STEP 2: Rendered Prompt Output & Active Redaction Vault -->
+    <section id="renderedPromptSection" class="hidden space-y-6">
+      <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm p-6 sm:p-8 transition-colors">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4">
+          <div>
+            <h2 class="text-base sm:text-lg font-bold text-slate-900 dark:text-white">
+              Rendered Prompt (Ready to Copy)
+            </h2>
+            <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">
+              Sensitive company and university names are masked below. Click <strong>Copy Rendered Prompt</strong> to copy and unlock Step 3.
+            </p>
+          </div>
+          <button
+            id="copyRenderedPromptBtn"
+            type="button"
+            class="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm shadow-sm transition cursor-pointer shrink-0"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+            </svg>
+            <span id="copyRenderedPromptLabel">Copy Rendered Prompt</span>
+          </button>
+        </div>
+
+        <!-- Active Redaction Key Mapping Pill Box -->
+        <div id="redactionMapBox" class="mb-4 p-3.5 rounded-xl bg-amber-50/80 dark:bg-amber-950/40 border border-amber-200/80 dark:border-amber-800/60">
+          <div class="text-xs font-semibold text-amber-900 dark:text-amber-300 mb-2 flex items-center gap-1.5">
+            <svg class="w-4 h-4 text-amber-600 dark:text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+            </svg>
+            Active Local Redaction Vault (Restored automatically in Step 3):
+          </div>
+          <div id="redactionBadges" class="flex flex-wrap gap-2"></div>
+        </div>
+
+        <!-- Rendered Prompt Code Block -->
+        <textarea
+          id="renderedPromptOutput"
+          readonly
+          rows="15"
+          class="w-full font-mono text-xs leading-relaxed rounded-xl border border-slate-700 dark:border-slate-800 bg-slate-900 dark:bg-slate-950 text-slate-100 p-4 outline-none resize-y"
+        ></textarea>
+      </div>
+    </section>
+
+    <!-- STEP 3: Paste JSON Output & Reconstruct Resume -->
+    <section id="jsonInputSection" class="hidden space-y-6">
+      <div class="bg-white dark:bg-slate-900 rounded-2xl border-2 border-emerald-200 dark:border-emerald-800/70 shadow-sm p-6 sm:p-8 transition-colors">
+        <div class="mb-3">
+          <span class="inline-block px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-100 dark:bg-emerald-950 text-emerald-800 dark:text-emerald-300 mb-1">
+            Step 3 Unlocked
+          </span>
+          <h2 class="text-base sm:text-lg font-bold text-slate-900 dark:text-white">
+            Paste LLM JSON Response
+          </h2>
+          <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">
+            Paste the JSON output generated by your LLM (markdown <code class="font-mono text-xs">```json</code> fences are stripped automatically).
+          </p>
+        </div>
+
+        <textarea
+          id="llmJsonInput"
+          rows="10"
+          placeholder='Paste the JSON returned by the LLM here (e.g., { "summary": "...", "experience": [...], "projects": [...], "education": [...] })'
+          class="w-full font-mono text-xs sm:text-[13px] leading-relaxed rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50/60 dark:bg-slate-950/70 p-4 text-slate-800 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:bg-white dark:focus:bg-slate-950 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 outline-none transition resize-y"
+        ></textarea>
+
+        <div id="jsonErrorBox" class="hidden mt-3 p-3 rounded-xl bg-rose-50 dark:bg-rose-950/50 border border-rose-200 dark:border-rose-800 text-xs text-rose-700 dark:text-rose-300 font-mono"></div>
+
+        <div class="mt-4 flex justify-end">
+          <button
+            id="reconstructBtn"
+            type="button"
+            class="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-slate-900 dark:bg-emerald-600 hover:bg-slate-800 dark:hover:bg-emerald-700 text-white font-semibold text-sm shadow-sm transition cursor-pointer"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+            </svg>
+            Reconstruct Resume
+          </button>
+        </div>
+      </div>
+
+      <!-- Dual Output View: Raw Markdown + HTML Rendered Markdown -->
+      <div id="finalOutputGrid" class="hidden grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <!-- Left: Raw Markdown Output -->
+        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm p-5 sm:p-6 flex flex-col transition-colors">
+          <div class="flex items-center justify-between gap-2 mb-3">
+            <div>
+              <h3 class="text-sm sm:text-base font-bold text-slate-900 dark:text-white">Raw Markdown Output</h3>
+              <p class="text-xs text-slate-500 dark:text-slate-400">Original schema restored with real institution names</p>
+            </div>
+            <button
+              id="copyRawMdBtn"
+              type="button"
+              class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold shadow-sm transition cursor-pointer"
+            >
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+              </svg>
+              Copy Raw Markdown
+            </button>
+          </div>
+          <textarea
+            id="rawMarkdownOutput"
+            readonly
+            rows="20"
+            class="w-full flex-1 font-mono text-xs leading-relaxed rounded-xl border border-slate-700 dark:border-slate-800 bg-slate-900 dark:bg-slate-950 text-slate-100 p-4 outline-none resize-y"
+          ></textarea>
+        </div>
+
+        <!-- Right: HTML Rendered Preview -->
+        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm p-5 sm:p-6 flex flex-col transition-colors">
+          <div class="flex items-center justify-between gap-2 mb-3">
+            <div>
+              <h3 class="text-sm sm:text-base font-bold text-slate-900 dark:text-white">HTML Rendered Preview</h3>
+              <p class="text-xs text-slate-500 dark:text-slate-400">Formatted document view</p>
+            </div>
+            <span class="px-2.5 py-1 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 text-xs font-medium">
+              Live Preview
+            </span>
+          </div>
+          <div
+            id="htmlRenderedPreview"
+            class="resume-preview flex-1 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950 p-5 sm:p-6 overflow-y-auto max-h-[600px] shadow-inner"
+          ></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    // =========================================================================
+    // 1. CUSTOM PROMPT TEMPLATE CONFIGURATION (EDIT YOUR PROMPT HERE)
+    // =========================================================================
+    // Available Jinja-style template variables:
+    //   {{job_description}}  -> Raw text from the "Target Job Description" textarea
+    //   {{resume_inventory}} -> Pretty-printed JSON of the parsed & redacted resume
+    //   {{input}}            -> Combined JSON object: { "job_description": ..., "resume_inventory": ... }
+    //
+    // Note: The Required JSON Output Format Example is appended automatically
+    // at the end of the rendered prompt.
+    const PROMPT_TEMPLATE = `Role: You are an expert Technical Recruiter and Executive Resume Writer specializing in ATS optimization and high-impact, evidence-based career storytelling.
+
+Objective:
+Tailor the candidate's redacted resume inventory to align tightly with the target job description while maintaining 100% factual fidelity to the candidate's documented work history.
+
+### Target Job Description:
+{{job_description}}
+
+### Candidate Resume Inventory (Redacted JSON):
+{{resume_inventory}}
+
+### Tailoring & Grounding Rules:
+1. **Strict Empirical Grounding (Zero Hallucination):**
+   - Do NOT invent metrics, percentages, user counts, tools, frameworks, certifications, or job titles that are not explicitly present in the candidate's resume inventory.
+   - Only reframe, prioritize, and tighten existing accomplishments to mirror the terminology and priorities of the target job description.
+2. **Targeted Summary:**
+   - Craft a concise, 2–3 sentence professional summary connecting the candidate's core strengths, domain experience, and technical stack directly to the key requirements in the job description.
+3. **Experience & Projects Prioritization:**
+   - Retain the chronological order of roles and projects.
+   - Select and refine the highest-signal bullet points for each role/project using strong action verbs and existing quantifiable outcomes.
+   - Remove or condense low-relevance bullets so every line earns its space on a concise, high-impact resume.
+4. **Redaction Token Preservation (CRITICAL):**
+   - Keep all placeholder tokens (such as \`[REDACTED_COMPANY_1]\` and \`[REDACTED_UNIVERSITY_1]\`) completely intact and unmodified in their exact fields.
+   - Do NOT attempt to guess, unmask, or rename redacted organizations.
+5. **Output Format:**
+   - Return ONLY valid, parseable JSON adhering strictly to the schema appended at the end of this prompt (no conversational preamble or postscript).`;
+
+    // =========================================================================
+    // 2. THEME CONTROLLER (LIGHT / DARK MODE)
+    // =========================================================================
+    const themeToggleBtn = document.getElementById('themeToggleBtn');
+    const themeToggleLabel = document.getElementById('themeToggleLabel');
+
+    function syncThemeButtonLabel() {
+      const isDark = document.documentElement.classList.contains('dark');
+      themeToggleLabel.textContent = isDark ? 'Light Mode' : 'Dark Mode';
+    }
+
+    syncThemeButtonLabel();
+
+    themeToggleBtn.addEventListener('click', () => {
+      const isDark = document.documentElement.classList.toggle('dark');
+      localStorage.setItem('resumePromptTheme', isDark ? 'dark' : 'light');
+      syncThemeButtonLabel();
+    });
+
+    // =========================================================================
+    // 3. APPLICATION STATE (Reversible Redaction Vault)
+    // =========================================================================
+    // 1. CUSTOM PROMPT TEMPLATE CONFIGURATION (EDIT YOUR PROMPT HERE)
+    // =========================================================================
+    // 10. UI EVENT HANDLERS & WORKFLOW ORCHESTRATION
+    // =========================================================================
+    const jobDescriptionInput = document.getElementById('jobDescriptionInput');
+    const resumeMarkdownInput = document.getElementById('resumeMarkdownInput');
+    const renderPromptBtn = document.getElementById('renderPromptBtn');
+    const renderedPromptSection = document.getElementById('renderedPromptSection');
+    const renderedPromptOutput = document.getElementById('renderedPromptOutput');
+    const copyRenderedPromptBtn = document.getElementById('copyRenderedPromptBtn');
+    const copyRenderedPromptLabel = document.getElementById('copyRenderedPromptLabel');
+    const redactionBadges = document.getElementById('redactionBadges');
+    const jsonInputSection = document.getElementById('jsonInputSection');
+    const llmJsonInput = document.getElementById('llmJsonInput');
+    const jsonErrorBox = document.getElementById('jsonErrorBox');
+    const reconstructBtn = document.getElementById('reconstructBtn');
+    const finalOutputGrid = document.getElementById('finalOutputGrid');
+    const rawMarkdownOutput = document.getElementById('rawMarkdownOutput');
+    const copyRawMdBtn = document.getElementById('copyRawMdBtn');
+    const htmlRenderedPreview = document.getElementById('htmlRenderedPreview');
+    const resetAllBtn = document.getElementById('resetAllBtn');
+    const step2Badge = document.getElementById('step2Badge');
+    const step3Badge = document.getElementById('step3Badge');
+
+    // Reset All inputs and workflow panels
+    resetAllBtn.addEventListener('click', () => {
+      jobDescriptionInput.value = '';
+      resumeMarkdownInput.value = '';
+      llmJsonInput.value = '';
+      appState.redactionMap = {};
+      appState.reverseMap = {};
+
+      renderedPromptSection.classList.add('hidden');
+      jsonInputSection.classList.add('hidden');
+      finalOutputGrid.classList.add('hidden');
+      jsonErrorBox.classList.add('hidden');
+
+      step2Badge.className =
+        'flex items-center gap-3 px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200/80 dark:border-slate-800';
+      step2Badge.querySelector('span').className =
+        'w-7 h-7 rounded-full bg-slate-300 dark:bg-slate-700 text-slate-700 dark:text-slate-300 text-xs font-bold flex items-center justify-center shrink-0';
+
+      step3Badge.className =
+        'flex items-center gap-3 px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200/80 dark:border-slate-800';
+      step3Badge.querySelector('span').className =
+        'w-7 h-7 rounded-full bg-slate-300 dark:bg-slate-700 text-slate-700 dark:text-slate-300 text-xs font-bold flex items-center justify-center shrink-0';
+
+      showToast('All fields and outputs cleared');
+    });
+
+    // Step 1 -> Step 2: Parse MD, Redact, and Render Prompt
+    renderPromptBtn.addEventListener('click', () => {
+      const jdText = jobDescriptionInput.value.trim();
+      const mdText = resumeMarkdownInput.value.trim();
+
+      if (!mdText) {
+        showToast('Please paste your Markdown resume inventory first.', true);
+        resumeMarkdownInput.focus();
+        return;
+      }
+
+      const parsedResume = parseResumeMarkdown(mdText);
+      const redactedResume = redactResumeObject(parsedResume);
+
+      // Render Redaction Badges
+      redactionBadges.innerHTML = '';
+      const entries = Object.entries(appState.redactionMap);
+      if (entries.length === 0) {
+        redactionBadges.innerHTML =
+          '<span class="text-xs text-amber-800 dark:text-amber-300 italic">No company or university names detected in Experience or Education headers.</span>';
+      } else {
+        entries.forEach(([token, realName]) => {
+          const badge = document.createElement('span');
+          badge.className =
+            'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white dark:bg-slate-900 border border-amber-300 dark:border-amber-700/70 text-xs font-mono text-slate-800 dark:text-slate-200';
+          badge.innerHTML = `<strong class="text-amber-700 dark:text-amber-400">${escapeHtml(token)}</strong> <span class="text-slate-400 dark:text-slate-500">→</span> <span>${escapeHtml(realName)}</span>`;
+          redactionBadges.appendChild(badge);
+        });
+      }
+
+      const safeJdText = jdText || '(No job description provided)';
+      const serializedResumeJson = JSON.stringify(redactedResume, null, 2);
+      const combinedInputJson = JSON.stringify(
+        {
+          job_description: safeJdText,
+          resume_inventory: redactedResume,
+        },
+        null,
+        2
+      );
+
+      // Substitute {{job_description}}, {{resume_inventory}}, and optional {{input}}
+      let renderedPrompt = PROMPT_TEMPLATE
+        .replace(/\{\{\s*job_description\s*\}\}/g, () => safeJdText)
+        .replace(/\{\{\s*resume_inventory\s*\}\}/g, () => serializedResumeJson)
+        .replace(/\{\{\s*input\s*\}\}/g, () => combinedInputJson);
+
+      // Append exact JSON output structure example at the end
+      renderedPrompt += buildJsonOutputSchemaExample();
+
+      renderedPromptOutput.value = renderedPrompt;
+      copyRenderedPromptLabel.textContent = 'Copy Rendered Prompt';
+      renderedPromptSection.classList.remove('hidden');
+
+      // Highlight Step 2 indicator
+      step2Badge.className =
+        'flex items-center gap-3 px-3 py-2 rounded-xl bg-indigo-50/70 dark:bg-indigo-950/50 border border-indigo-100 dark:border-indigo-900/70';
+      step2Badge.querySelector('span').className =
+        'w-7 h-7 rounded-full bg-indigo-600 text-white text-xs font-bold flex items-center justify-center shrink-0';
+
+      renderedPromptSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      showToast('Prompt rendered with redacted institution names!');
+    });
+
+    // Step 2 -> Step 3: Copy Rendered Prompt & Unlock Step 3
+    copyRenderedPromptBtn.addEventListener('click', () => {
+      const textToCopy = renderedPromptOutput.value;
+      if (!textToCopy) return;
+
+      copyTextToClipboard(textToCopy, 'Copied! Paste the LLM JSON response in Step 3.');
+      copyRenderedPromptLabel.textContent = 'Copied!';
+      setTimeout(() => {
+        copyRenderedPromptLabel.textContent = 'Copy Rendered Prompt';
+      }, 2500);
+
+      // Reveal Step 3 JSON input area
+      jsonInputSection.classList.remove('hidden');
+
+      // Highlight Step 3 indicator
+      step3Badge.className =
+        'flex items-center gap-3 px-3 py-2 rounded-xl bg-emerald-50/80 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-800/70';
+      step3Badge.querySelector('span').className =
+        'w-7 h-7 rounded-full bg-emerald-600 text-white text-xs font-bold flex items-center justify-center shrink-0';
+
+      setTimeout(() => {
+        jsonInputSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        llmJsonInput.focus();
+      }, 150);
+    });
+
+    // Step 3: Reconstruct Markdown & HTML from Pasted JSON
+    reconstructBtn.addEventListener('click', () => {
+      jsonErrorBox.classList.add('hidden');
+      let rawInput = llmJsonInput.value.trim();
+
+      if (!rawInput) {
+        jsonErrorBox.textContent = 'Please paste the JSON response from your LLM before reconstructing.';
+        jsonErrorBox.classList.remove('hidden');
+        return;
+      }
+
+      // Strip ```json ... ``` or ``` ... ``` markdown code fences if present
+      rawInput = rawInput
+        .replace(/^```(?:json)?\s*/i, '')
+        .replace(/\s*```$/i, '')
+        .trim();
+
+      let parsedAiJson;
+      try {
+        parsedAiJson = JSON.parse(rawInput);
+      } catch (err) {
+        jsonErrorBox.textContent = `Invalid JSON syntax: ${err.message}`;
+        jsonErrorBox.classList.remove('hidden');
+        return;
+      }
+
+      // Support either top-level resume schema or wrapped { resume_inventory: {...} } / { resume: {...} }
+      const resumePayload = parsedAiJson.resume_inventory || parsedAiJson.resume || parsedAiJson;
+
+      // Restore redacted Company & University names
+      const unredactedResume = restoreResumeObject(resumePayload);
+
+      // Convert back into original Markdown structure
+      const finalMarkdown = serializeResumeToMarkdown(unredactedResume);
+      rawMarkdownOutput.value = finalMarkdown;
+
+      // Render Markdown to HTML using built-in renderer
+      htmlRenderedPreview.innerHTML = renderMarkdownToHtml(finalMarkdown);
+
+      finalOutputGrid.classList.remove('hidden');
+      finalOutputGrid.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      showToast('Resume reconstructed & institution names restored!');
+    });
+
+    // Copy Raw Markdown Output
+    copyRawMdBtn.addEventListener('click', () => {
+      const md = rawMarkdownOutput.value;
+      if (!md) return;
+      copyTextToClipboard(md, 'Raw Markdown resume copied to clipboard!');
+    });
+  </script>
+</body>
+</html>
