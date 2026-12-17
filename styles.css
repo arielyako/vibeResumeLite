@@ -1,0 +1,177 @@
+      /* Resume Preview & Print Styling */
+      .resume-preview {
+        --resume-font-size: 10.5pt;
+        font-size: var(--resume-font-size);
+        line-height: 1.42;
+        color: #0f172a;
+      }
+
+      html.dark .resume-preview {
+        color: #f1f5f9;
+      }
+
+      .resume-preview h1 {
+        font-size: 1.85em;
+        font-weight: 700;
+        text-align: center;
+        letter-spacing: -0.02em;
+        margin-bottom: 0.25em;
+        line-height: 1.2;
+      }
+
+      .resume-preview p.contact {
+        text-align: center;
+        font-size: 0.92em;
+        color: #475569;
+        margin-bottom: 1em;
+        padding-bottom: 0.65em;
+        border-bottom: 1px solid #cbd5e1;
+      }
+
+      html.dark .resume-preview p.contact {
+        color: #94a3b8;
+        border-bottom-color: #334155;
+      }
+
+      .resume-preview p {
+        margin-bottom: 0.65em;
+      }
+
+      .resume-preview h2 {
+        font-size: 1.12em;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        border-bottom: 1.5px solid #334155;
+        padding-bottom: 0.18em;
+        margin-top: 1.05em;
+        margin-bottom: 0.55em;
+      }
+
+      html.dark .resume-preview h2 {
+        border-bottom-color: #64748b;
+      }
+
+      .resume-preview h3 {
+        font-size: 1em;
+        font-weight: 600;
+        margin-top: 0.65em;
+        margin-bottom: 0.25em;
+      }
+
+      .resume-preview ul {
+        list-style-type: disc;
+        padding-left: 1.35em;
+        margin-bottom: 0.55em;
+      }
+
+      .resume-preview li {
+        margin-bottom: 0.22em;
+      }
+
+      /* Plain hyperlink formatting in preview */
+      .resume-preview a,
+      .resume-preview a:visited,
+      .resume-preview a:hover {
+        color: inherit !important;
+        text-decoration: none !important;
+        font-weight: inherit !important;
+        pointer-events: none;
+      }
+
+      .resume-preview em {
+        color: #334155;
+        font-style: italic;
+      }
+
+      html.dark .resume-preview em {
+        color: #cbd5e1;
+      }
+
+      .resume-preview li,
+      .resume-preview h3 {
+        break-inside: avoid;
+        page-break-inside: avoid;
+      }
+
+      /* Narrow Margin (1cm) Print / PDF Export Rules (Zero Extra Blank Pages) */
+      @page {
+        size: A4;
+        margin: 1cm;
+      }
+
+      @media print {
+        html,
+        body {
+          background: #ffffff !important;
+          color: #000000 !important;
+          margin: 0 !important;
+          padding: 0 !important;
+          width: 100% !important;
+          height: auto !important;
+          min-height: 0 !important;
+          overflow: visible !important;
+        }
+
+        /* Hide all top-level app chrome and non-print UI cleanly */
+        header,
+        main,
+        #toast,
+        #promptTemplateModal {
+          display: none !important;
+        }
+
+        /* Dedicated print root flows naturally from top-left with zero blank pages */
+        #print-root {
+          display: block !important;
+          position: static !important;
+          width: 100% !important;
+          height: auto !important;
+          min-height: 0 !important;
+          margin: 0 !important;
+          padding: 0 !important;
+          overflow: visible !important;
+          transform: none !important;
+          background: #ffffff !important;
+          color: #000000 !important;
+        }
+
+        #print-root * {
+          transform: none !important;
+          max-height: none !important;
+          overflow: visible !important;
+        }
+
+        #print-root h1,
+        #print-root h2,
+        #print-root h3,
+        #print-root p,
+        #print-root li,
+        #print-root em,
+        #print-root strong {
+          color: #000000 !important;
+          break-after: auto;
+          page-break-after: auto;
+        }
+
+        #print-root h2,
+        #print-root h3,
+        #print-root li {
+          break-inside: avoid;
+          page-break-inside: avoid;
+        }
+
+        #print-root p.contact {
+          border-bottom-color: #94a3b8 !important;
+        }
+
+        #print-root h2 {
+          border-bottom-color: #475569 !important;
+        }
+
+        #print-root a {
+          color: inherit !important;
+          text-decoration: none !important;
+          font-weight: inherit !important;
+        }
+      }
