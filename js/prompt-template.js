@@ -22,6 +22,7 @@ const DEFAULT_PROMPT_TEMPLATE = [
 '   - Retain the exact order of roles and projects.',
 '   - Select and refine the highest-signal bullet points for each role/project using strong action verbs and existing quantifiable outcomes.',
 '   - Remove or condense low-relevance bullets so every line earns its space on a concise, high-impact resume.',
+'   - Keep each bullet points at 15 to 20 words.',
 '4. **Redaction Token Preservation (CRITICAL):**',
 '   - Keep all placeholder tokens (such as `[REDACTED_COMPANY_1]`, `[REDACTED_UNIVERSITY_1]`, and `[REDACTED_LOCATION_1]`) completely intact and unmodified in their exact fields.',
 '   - Do NOT add dates, contact fields, or project URLs to the output JSON.',
