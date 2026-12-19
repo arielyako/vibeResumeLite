@@ -41,7 +41,8 @@ const INVENTORY_KEY = 'viberesume_resume_inventory';
 let appSettings = {
   mode: 'manual',
   endpoint: 'https://generativelanguage.googleapis.com/v1beta/interactions',
-  model: 'gemini-helium',
+  model: 'google-helium',
+  apiKeyHeader: 'x-goog-api-key',
   customConfig: '',
   coverLetterLength: 180,
 };
@@ -52,9 +53,13 @@ try {
   appSettings.endpoint = typeof appSettings.endpoint === 'string' && appSettings.endpoint.trim()
     ? appSettings.endpoint
     : 'https://generativelanguage.googleapis.com/v1beta/interactions';
-  appSettings.model = typeof appSettings.model === 'string' && appSettings.model.trim()
+  appSettings.model = typeof appSettings.model === 'string'
     ? appSettings.model
-    : 'gemini-helium';
+    : 'google-helium';
+  if (appSettings.model === 'gemini-helium') appSettings.model = 'google-helium';
+  appSettings.apiKeyHeader = typeof appSettings.apiKeyHeader === 'string' && appSettings.apiKeyHeader.trim()
+    ? appSettings.apiKeyHeader
+    : 'x-goog-api-key';
   appSettings.customConfig = typeof appSettings.customConfig === 'string' ? appSettings.customConfig : '';
   appSettings.coverLetterLength = Math.min(300, Math.max(100, Number(appSettings.coverLetterLength) || 180));
 } catch (error) {
