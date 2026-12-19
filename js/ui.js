@@ -123,23 +123,32 @@ manualPanel.setAttribute('role', 'tabpanel');
 const apiFields = createUiElement('div', 'hidden space-y-2');
 apiFields.id = 'apiSettingsFields';
 apiFields.setAttribute('role', 'tabpanel');
-const endpointLabel = createUiElement('label', 'block text-xs font-medium text-slate-700 dark:text-slate-300', 'API endpoint URL');
+const serviceLabel = createUiElement('label', 'block text-xs font-medium text-slate-700 dark:text-slate-300', 'AI service');
+const serviceSelect = createUiElement('select', 'w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 px-3 py-2 text-sm');
+serviceSelect.id = 'apiServiceSelect';
+window.ApiServices.forEach((service) => {
+  const option = createUiElement('option', '', service.label);
+  option.value = service.id;
+  serviceSelect.append(option);
+});
+const customServiceOption = createUiElement('option', '', 'Custom endpoint (OpenAI format)');
+customServiceOption.value = 'custom';
+serviceSelect.append(customServiceOption);
+serviceLabel.append(serviceSelect);
+const endpointLabel = createUiElement('label', 'hidden text-xs font-medium text-slate-700 dark:text-slate-300', 'Custom API endpoint URL');
 const endpoint = createUiElement('input', 'w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 px-3 py-2 text-sm');
-endpoint.id = 'apiEndpointInput';
+endpoint.id = 'customEndpointInput';
 endpoint.type = 'url';
 endpoint.autocomplete = 'url';
-endpoint.placeholder = 'https://generativelanguage.googleapis.com/v1beta/interactions';
+endpoint.placeholder = 'https://api.example.com/v1/chat/completions';
 endpointLabel.append(endpoint);
 const modelLabel = createUiElement('label', 'block text-xs font-medium text-slate-700 dark:text-slate-300', 'Model name');
 const model = createUiElement('input', 'w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 px-3 py-2 text-sm');
 model.id = 'apiModelInput';
 model.type = 'text';
 model.autocomplete = 'off';
-model.placeholder = 'google-helium (optional)';
+model.placeholder = 'Model name';
 modelLabel.append(model);
-const resetApiDefaultsButton = createUiElement('button', 'w-full rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-xs font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700 transition cursor-pointer', 'Reset endpoint & model to defaults');
-resetApiDefaultsButton.id = 'resetApiDefaultsBtn';
-resetApiDefaultsButton.type = 'button';
 const keyLabel = createUiElement('label', 'block text-xs font-medium text-slate-700 dark:text-slate-300', 'API key (used only in memory)');
 const key = createUiElement('input', 'w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 px-3 py-2 text-sm');
 key.id = 'apiKeyInput';
@@ -147,20 +156,13 @@ key.type = 'password';
 key.autocomplete = 'off';
 key.placeholder = 'Enter key for this session';
 keyLabel.append(key);
-const keyHeaderLabel = createUiElement('label', 'block text-xs font-medium text-slate-700 dark:text-slate-300', 'API key header name');
-const keyHeader = createUiElement('input', 'w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 px-3 py-2 text-sm');
-keyHeader.id = 'apiKeyHeaderInput';
-keyHeader.type = 'text';
-keyHeader.autocomplete = 'off';
-keyHeader.placeholder = 'x-goog-api-key';
-keyHeaderLabel.append(keyHeader);
 const customConfigLabel = createUiElement('label', 'block text-xs font-medium text-slate-700 dark:text-slate-300', 'Custom JSON config');
 const customConfig = createUiElement('textarea', 'w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 px-3 py-2 text-sm font-mono resize-y');
 customConfig.id = 'apiCustomConfigInput';
 customConfig.rows = 4;
 customConfig.placeholder = '{\n  "temperature": 0.7\n}';
 customConfigLabel.append(customConfig);
-apiFields.append(endpointLabel, modelLabel, resetApiDefaultsButton, keyLabel, keyHeaderLabel, customConfigLabel, createUiElement('p', 'text-[11px] leading-relaxed text-amber-700 dark:text-amber-300', 'The key is never saved. The browser sends it directly to the endpoint you provide; use only a trusted HTTPS endpoint.'));
+apiFields.append(serviceLabel, endpointLabel, modelLabel, keyLabel, customConfigLabel, createUiElement('p', 'text-[11px] leading-relaxed text-amber-700 dark:text-amber-300', 'The key is never saved. It is sent directly to the selected service; use only trusted HTTPS endpoints.'));
 modeWrap.append(modeTabs, manualPanel, apiFields);
 
 const lengthWrap = createUiElement('div', 'space-y-2');
@@ -236,9 +238,18 @@ document.addEventListener('keydown', (event) => {
 promptButton.addEventListener('click', closePanel);
 document.getElementById('loadSampleBtn').addEventListener('click', closePanel);
 
-endpoint.value = window.AppConfig.appSettings.endpoint;
-model.value = window.AppConfig.appSettings.model;
-keyHeader.value = window.AppConfig.appSettings.apiKeyHeader;
+const availableServiceIds = window.ApiServices.map((service) => service.id);
+if (window.AppConfig.appSettings.serviceId !== 'custom' && !availableServiceIds.includes(window.AppConfig.appSettings.serviceId)) {
+  window.AppConfig.appSettings.serviceId = window.ApiServices[0].id;
+}
+serviceSelect.value = window.AppConfig.appSettings.serviceId;
+endpoint.value = window.AppConfig.appSettings.customEndpoint;
+const selectedService = () => serviceSelect.value === 'custom'
+  ? window.ApiServices.find((service) => service.id === 'openai')
+  : window.ApiServices.find((service) => service.id === serviceSelect.value);
+model.value = window.AppConfig.appSettings.model || selectedService().defaultModel;
+endpointLabel.classList.toggle('hidden', serviceSelect.value !== 'custom');
+endpointLabel.classList.toggle('block', serviceSelect.value === 'custom');
 customConfig.value = window.AppConfig.appSettings.customConfig;
 length.value = String(window.AppConfig.appSettings.coverLetterLength);
 lengthValue.textContent = `${length.value} words`;
@@ -271,23 +282,21 @@ modeTabs.addEventListener('keydown', (event) => {
 setMode(window.AppConfig.appSettings.mode);
 document.getElementById('generatePromptBtn').querySelector('span').textContent =
   window.AppConfig.appSettings.mode === 'auto' ? 'Generate Resume & Cover Letter' : 'Redact & Render Prompt';
+serviceSelect.addEventListener('change', () => {
+  const service = selectedService();
+  window.AppConfig.appSettings.serviceId = serviceSelect.value;
+  window.AppConfig.appSettings.model = service.defaultModel;
+  model.value = service.defaultModel;
+  endpointLabel.classList.toggle('hidden', serviceSelect.value !== 'custom');
+  endpointLabel.classList.toggle('block', serviceSelect.value === 'custom');
+  window.AppConfig.saveSettings();
+});
 endpoint.addEventListener('change', () => {
-  window.AppConfig.appSettings.endpoint = endpoint.value.trim();
+  window.AppConfig.appSettings.customEndpoint = endpoint.value.trim();
   window.AppConfig.saveSettings();
 });
 model.addEventListener('change', () => {
   window.AppConfig.appSettings.model = model.value.trim();
-  window.AppConfig.saveSettings();
-});
-resetApiDefaultsButton.addEventListener('click', () => {
-  endpoint.value = 'https://generativelanguage.googleapis.com/v1beta/interactions';
-  model.value = 'google-helium';
-  window.AppConfig.appSettings.endpoint = endpoint.value;
-  window.AppConfig.appSettings.model = model.value;
-  window.AppConfig.saveSettings();
-});
-keyHeader.addEventListener('change', () => {
-  window.AppConfig.appSettings.apiKeyHeader = keyHeader.value.trim();
   window.AppConfig.saveSettings();
 });
 customConfig.addEventListener('change', () => {
