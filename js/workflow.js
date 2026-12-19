@@ -1,4 +1,4 @@
-function renderPrompt() {
+function renderPrompt(showPrompt = true) {
 const markdown = document.getElementById('resumeMarkdownInput').value.trim();
 const jobDescription = document.getElementById('jobDescriptionInput').value.trim();
 if (!markdown) {
@@ -25,15 +25,15 @@ Object.keys(window.AppConfig.customVariableValues).forEach((name) => {
 prompt += buildJsonOutputSchemaExample();
 renderedPromptOutput.value = prompt;
 renderVaultBadges();
-renderedPromptSection.classList.remove('hidden');
-renderedPromptSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+renderedPromptSection.classList.toggle('hidden', !showPrompt);
+if (showPrompt) renderedPromptSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
 return prompt;
 }
 
 async function generatePromptWorkflow() {
-const prompt = renderPrompt();
-if (!prompt) return;
 const isAutomatic = window.AppConfig.appSettings.mode === 'auto';
+const prompt = renderPrompt(!isAutomatic);
+if (!prompt) return;
 document.getElementById('copyPromptBtn').classList.toggle('hidden', isAutomatic);
 if (!isAutomatic) {
   showToast('Prompt rendered with sensitive information redacted.');
