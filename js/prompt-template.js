@@ -12,6 +12,9 @@ const DEFAULT_PROMPT_TEMPLATE = [
 '### Candidate Resume Inventory (Redacted JSON):',
 '{{resume_inventory}}',
 '',
+'### Cover Letter Requirements:',
+'Write a tailored, factual cover letter of approximately {{cover_letter_length}} words using the resume inventory and target job description. Return the cover letter body as Markdown without the candidate name or contact block; the app adds the original header.',
+'',
 '### Tailoring & Grounding Rules:',
 '1. **Strict Empirical Grounding (Zero Hallucination):**',
 '   - Do NOT invent metrics, percentages, user counts, dates, links, tools, frameworks, certifications, or job titles that are not explicitly present in the candidate\'s resume inventory.',
@@ -30,8 +33,20 @@ const DEFAULT_PROMPT_TEMPLATE = [
 '   - Return ONLY valid, parseable JSON adhering strictly to the schema appended at the end of this prompt (no conversational preamble or postscript).'
 ].join('\n');
 
+const PROMPT_TEMPLATE_KEY = 'viberesume_prompt_template';
 let activePromptTemplate = DEFAULT_PROMPT_TEMPLATE;
 const customVariableValues = {};
+const APP_SETTINGS_KEY = 'viberesume_settings';
+const INVENTORY_KEY = 'viberesume_resume_inventory';
+let appSettings = { mode: 'manual', endpoint: '', coverLetterLength: 180 };
+try {
+  activePromptTemplate = localStorage.getItem(PROMPT_TEMPLATE_KEY) || DEFAULT_PROMPT_TEMPLATE;
+  const savedSettings = JSON.parse(localStorage.getItem(APP_SETTINGS_KEY) || '{}');
+  appSettings = { ...appSettings, ...savedSettings, mode: savedSettings.mode === 'auto' ? 'auto' : 'manual' };
+  appSettings.coverLetterLength = Math.min(300, Math.max(100, Number(appSettings.coverLetterLength) || 180));
+} catch (error) {
+  console.warn('Saved settings could not be loaded.', error);
+}
 
 // =========================================================================
 // 2. SAMPLE DATA (SAIBA MOMOI - MILLENNIUM SCIENCE SCHOOL, KIVOTOS)
@@ -40,7 +55,24 @@ const customVariableValues = {};
 window.AppConfig = {
   APP_NAME,
   get activePromptTemplate() { return activePromptTemplate; },
-  set activePromptTemplate(value) { activePromptTemplate = value; },
+  set activePromptTemplate(value) {
+    activePromptTemplate = value;
+    try {
+      localStorage.setItem(PROMPT_TEMPLATE_KEY, value);
+    } catch (error) {
+      console.warn('Prompt template could not be saved.', error);
+    }
+  },
   DEFAULT_PROMPT_TEMPLATE,
   customVariableValues,
+  APP_SETTINGS_KEY,
+  INVENTORY_KEY,
+  get appSettings() { return appSettings; },
+  saveSettings() {
+    try {
+      localStorage.setItem(APP_SETTINGS_KEY, JSON.stringify(appSettings));
+    } catch (error) {
+      console.warn('Settings could not be saved.', error);
+    }
+  },
 };

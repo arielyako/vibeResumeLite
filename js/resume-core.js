@@ -374,6 +374,7 @@ const projectsList = Array.isArray(llmJsonObj.projects) ? llmJsonObj.projects : 
 const educationList = Array.isArray(llmJsonObj.education) ? llmJsonObj.education : [];
 
 return {
+cover_letter: unredactTokens(llmJsonObj.cover_letter || ''),
 name: window.localVault.header.name || '',
 contactHtml: window.localVault.header.contactHtml || '',
 summary: unredactTokens(llmJsonObj.summary || ''),
@@ -469,6 +470,15 @@ out.push(`  ${label}: ${edu.gpa}`);
 }
 
 return out.join('\n').replace(/\n{3,}/g, '\n\n').trim();
+}
+
+function serializeCoverLetterToMarkdown(resumeObj, coverLetter) {
+const header = [];
+if (resumeObj.name) header.push(`# **${resumeObj.name}**`);
+if (resumeObj.contactHtml) header.push(resumeObj.contactHtml);
+const body = String(coverLetter || '').trim();
+if (body) header.push('', body);
+return header.join('\n').trim();
 }
 
 function formatInlineMarkdown(text) {
@@ -571,6 +581,7 @@ return htmlParts.join('\n');
 
 function buildJsonOutputSchemaExample() {
 const schemaExample = {
+cover_letter: 'A tailored cover letter in Markdown, within the requested word count...',
 summary: 'Tailored 2-3 sentence summary aligned to the job description...',
 experience: [
 {
