@@ -67,12 +67,23 @@ return button;
 function buildSettingsSidebar() {
 const mount = document.getElementById('sidebarMount');
 const wrap = createUiElement('div', 'relative');
-const toggle = createUiElement('button', 'inline-flex items-center gap-2 px-3.5 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 transition cursor-pointer', 'Options');
+const toggle = createUiElement('button', 'inline-flex items-center justify-center w-10 h-10 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 transition cursor-pointer');
 toggle.type = 'button';
+toggle.setAttribute('aria-label', 'Open options');
 toggle.setAttribute('aria-expanded', 'false');
 toggle.setAttribute('aria-controls', 'optionsSidebar');
-const panel = createUiElement('div', 'hidden absolute right-0 top-full mt-2 z-40 w-[min(22rem,calc(100vw-2rem))] bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-700 shadow-xl p-4 space-y-4');
+toggle.innerHTML = '<svg aria-hidden="true" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" d="M4 6h16M4 12h16M4 18h16" /></svg>';
+const panel = createUiElement('div', 'hidden fixed inset-0 z-50 h-[100dvh] w-full translate-x-full overflow-y-auto overscroll-contain bg-white dark:bg-slate-900 p-4 pt-[max(1rem,env(safe-area-inset-top))] pb-[max(1rem,env(safe-area-inset-bottom))] transition-transform duration-300 ease-out md:absolute md:inset-auto md:right-0 md:top-full md:mt-2 md:h-auto md:max-h-[calc(100dvh-5rem)] md:w-[min(22rem,calc(100vw-2rem))] md:translate-x-0 md:rounded-2xl md:border md:border-slate-200 md:dark:border-slate-700 md:shadow-xl md:p-4');
 panel.id = 'optionsSidebar';
+panel.setAttribute('aria-label', 'Options');
+panel.setAttribute('aria-hidden', 'true');
+const panelHeader = createUiElement('div', 'flex items-center justify-between gap-4 mb-5 md:hidden');
+panelHeader.append(createUiElement('h2', 'text-lg font-semibold text-slate-900 dark:text-white', 'Options'));
+const closeButton = createUiElement('button', 'inline-flex items-center justify-center w-10 h-10 rounded-lg border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800');
+closeButton.type = 'button';
+closeButton.setAttribute('aria-label', 'Close options');
+closeButton.innerHTML = '<svg aria-hidden="true" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" d="m6 6 12 12M18 6 6 18" /></svg>';
+panelHeader.append(closeButton);
 const actions = createUiElement('div', 'space-y-2');
 const promptButton = createSidebarButton('openPromptTemplateBtn', 'Edit prompt template');
 const modifiedBadge = createUiElement('span', 'hidden ml-2 px-1.5 py-0.5 text-[10px] font-semibold rounded bg-sky-100 dark:bg-sky-950 text-sky-700 dark:text-sky-300', 'Modified');
@@ -83,19 +94,27 @@ const theme = createSidebarButton('themeToggleBtn', 'Toggle dark mode');
 actions.append(theme);
 
 const modeWrap = createUiElement('div', 'space-y-2');
-modeWrap.append(createUiElement('h2', 'text-xs font-semibold uppercase tracking-wide text-slate-500', 'Prompt workflow'));
-const modeLabel = createUiElement('label', 'text-xs font-medium text-slate-700 dark:text-slate-300', 'Generation mode');
-const mode = createUiElement('select', 'w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 px-3 py-2 text-sm');
-mode.id = 'generationModeSelect';
-[['manual', 'Manual copy/paste'], ['auto', 'Automatic API']].forEach(([value, name]) => {
-  const option = createUiElement('option', '', name);
-  option.value = value;
-  mode.append(option);
-});
-modeLabel.append(mode);
-modeWrap.append(modeLabel);
+modeWrap.append(createUiElement('h2', 'text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400', 'Prompt workflow'));
+const modeTabs = createUiElement('div', 'flex p-1 rounded-xl bg-slate-100 dark:bg-slate-800');
+modeTabs.setAttribute('role', 'tablist');
+modeTabs.setAttribute('aria-label', 'Generation mode');
+const manualTab = createUiElement('button', '', 'Manual');
+manualTab.id = 'manualModeTab';
+manualTab.type = 'button';
+manualTab.setAttribute('role', 'tab');
+manualTab.setAttribute('aria-controls', 'manualModePanel');
+const autoTab = createUiElement('button', '', 'Automatic API');
+autoTab.id = 'automaticModeTab';
+autoTab.type = 'button';
+autoTab.setAttribute('role', 'tab');
+autoTab.setAttribute('aria-controls', 'apiSettingsFields');
+modeTabs.append(manualTab, autoTab);
+const manualPanel = createUiElement('p', 'text-xs leading-relaxed text-slate-600 dark:text-slate-300', 'Create a redacted prompt, then copy it into your preferred AI assistant.');
+manualPanel.id = 'manualModePanel';
+manualPanel.setAttribute('role', 'tabpanel');
 const apiFields = createUiElement('div', 'hidden space-y-2');
 apiFields.id = 'apiSettingsFields';
+apiFields.setAttribute('role', 'tabpanel');
 const endpointLabel = createUiElement('label', 'block text-xs font-medium text-slate-700 dark:text-slate-300', 'OpenAI-compatible endpoint URL');
 const endpoint = createUiElement('input', 'w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 px-3 py-2 text-sm');
 endpoint.id = 'apiEndpointInput';
@@ -111,14 +130,14 @@ key.autocomplete = 'off';
 key.placeholder = 'Enter key for this session';
 keyLabel.append(key);
 apiFields.append(endpointLabel, keyLabel, createUiElement('p', 'text-[11px] leading-relaxed text-amber-700 dark:text-amber-300', 'The key is never saved. The browser sends it directly to the endpoint you provide; use only a trusted HTTPS endpoint.'));
-modeWrap.append(apiFields);
+modeWrap.append(modeTabs, manualPanel, apiFields);
 
 const lengthWrap = createUiElement('div', 'space-y-2');
 const lengthLabel = createUiElement('label', 'flex items-center justify-between text-xs font-medium text-slate-700 dark:text-slate-300', 'Cover letter length');
 const lengthValue = createUiElement('span', 'font-mono');
 lengthValue.id = 'coverLetterLengthValue';
 lengthLabel.append(lengthValue);
-const length = createUiElement('input', 'w-full accent-sky-600');
+const length = createUiElement('input', 'cover-letter-range w-full');
 length.id = 'coverLetterLengthInput';
 length.type = 'range';
 length.min = '100';
@@ -126,36 +145,88 @@ length.max = '300';
 length.step = '10';
 lengthWrap.append(lengthLabel, length, createUiElement('p', 'text-[11px] text-slate-500 dark:text-slate-400', 'Requested word count is inserted into the prompt template.'));
 
-panel.append(actions, modeWrap, lengthWrap);
+panel.append(panelHeader, actions, modeWrap, lengthWrap);
 wrap.append(toggle, panel);
 mount.append(wrap);
 
+let panelCloseTimer = null;
+function closePanel() {
+  toggle.setAttribute('aria-expanded', 'false');
+  panel.setAttribute('aria-hidden', 'true');
+  if (window.matchMedia('(max-width: 767px)').matches && !panel.classList.contains('hidden')) {
+    panel.classList.add('translate-x-full');
+    clearTimeout(panelCloseTimer);
+    panelCloseTimer = setTimeout(() => panel.classList.add('hidden'), 300);
+  } else {
+    panel.classList.add('hidden');
+  }
+}
+function openPanel() {
+  clearTimeout(panelCloseTimer);
+  panel.classList.remove('hidden');
+  toggle.setAttribute('aria-expanded', 'true');
+  panel.setAttribute('aria-hidden', 'false');
+  if (window.matchMedia('(max-width: 767px)').matches) {
+    closeButton.focus();
+    requestAnimationFrame(() => panel.classList.remove('translate-x-full'));
+  } else {
+    panel.classList.remove('translate-x-full');
+  }
+}
 toggle.addEventListener('click', () => {
-  const open = panel.classList.toggle('hidden') === false;
-  toggle.setAttribute('aria-expanded', String(open));
+  if (panel.classList.contains('hidden')) openPanel();
+  else closePanel();
+});
+closeButton.addEventListener('click', () => {
+  closePanel();
+  toggle.focus();
 });
 document.addEventListener('click', (event) => {
   if (!wrap.contains(event.target)) {
-    panel.classList.add('hidden');
-    toggle.setAttribute('aria-expanded', 'false');
+    closePanel();
   }
 });
+document.addEventListener('keydown', (event) => {
+  if (event.key === 'Escape' && !panel.classList.contains('hidden')) {
+    closePanel();
+    toggle.focus();
+  }
+});
+promptButton.addEventListener('click', closePanel);
+document.getElementById('loadSampleBtn').addEventListener('click', closePanel);
 
-mode.value = window.AppConfig.appSettings.mode;
 endpoint.value = window.AppConfig.appSettings.endpoint;
 length.value = String(window.AppConfig.appSettings.coverLetterLength);
 lengthValue.textContent = `${length.value} words`;
-apiFields.classList.toggle('hidden', mode.value !== 'auto');
 
-mode.addEventListener('change', () => {
-  window.AppConfig.appSettings.mode = mode.value;
-  apiFields.classList.toggle('hidden', mode.value !== 'auto');
+function setMode(mode) {
+  window.AppConfig.appSettings.mode = mode;
+  const isAutomatic = mode === 'auto';
+  apiFields.classList.toggle('hidden', !isAutomatic);
+  manualPanel.classList.toggle('hidden', isAutomatic);
+  [[manualTab, !isAutomatic], [autoTab, isAutomatic]].forEach(([tab, active]) => {
+    tab.setAttribute('aria-selected', String(active));
+    tab.tabIndex = active ? 0 : -1;
+    tab.className = active
+      ? 'flex-1 px-3 py-2 rounded-lg bg-white dark:bg-slate-700 text-slate-900 dark:text-white text-sm font-semibold shadow-sm'
+      : 'flex-1 px-3 py-2 rounded-lg text-slate-600 dark:text-slate-300 text-sm font-medium hover:text-slate-900 dark:hover:text-white';
+  });
   document.getElementById('generatePromptBtn').querySelector('span').textContent =
-    mode.value === 'auto' ? 'Generate Resume & Cover Letter' : 'Redact & Render Prompt';
+    isAutomatic ? 'Generate Resume & Cover Letter' : 'Redact & Render Prompt';
   window.AppConfig.saveSettings();
+}
+manualTab.addEventListener('click', () => setMode('manual'));
+autoTab.addEventListener('click', () => setMode('auto'));
+modeTabs.addEventListener('keydown', (event) => {
+  if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+  event.preventDefault();
+  const nextTab = event.target === manualTab ? autoTab : manualTab;
+  nextTab.focus();
+  setMode(nextTab === autoTab ? 'auto' : 'manual');
 });
+setMode(window.AppConfig.appSettings.mode);
 document.getElementById('generatePromptBtn').querySelector('span').textContent =
-  mode.value === 'auto' ? 'Generate Resume & Cover Letter' : 'Redact & Render Prompt';
+  window.AppConfig.appSettings.mode === 'auto' ? 'Generate Resume & Cover Letter' : 'Redact & Render Prompt';
 endpoint.addEventListener('change', () => {
   window.AppConfig.appSettings.endpoint = endpoint.value.trim();
   window.AppConfig.saveSettings();
