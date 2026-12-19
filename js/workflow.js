@@ -1,4 +1,4 @@
-function renderPrompt(showPrompt = true) {
+function renderPrompt(showPrompt = true, appendSchema = true) {
 const markdown = document.getElementById('resumeMarkdownInput').value.trim();
 const jobDescription = document.getElementById('jobDescriptionInput').value.trim();
 if (!markdown) {
@@ -22,7 +22,7 @@ Object.keys(window.AppConfig.customVariableValues).forEach((name) => {
   const escaped = escapeRegex(name);
   prompt = prompt.replace(new RegExp('\\{\\{\\s*' + escaped + '\\s*\\}\\}', 'g'), () => window.AppConfig.customVariableValues[name] || '');
 });
-prompt += buildJsonOutputSchemaExample();
+if (appendSchema) prompt += buildJsonOutputSchemaExample();
 renderedPromptOutput.value = prompt;
 renderVaultBadges();
 renderedPromptSection.classList.toggle('hidden', !showPrompt);
@@ -32,7 +32,7 @@ return prompt;
 
 async function generatePromptWorkflow() {
 const isAutomatic = window.AppConfig.appSettings.mode === 'auto';
-const prompt = renderPrompt(!isAutomatic);
+const prompt = renderPrompt(!isAutomatic, !isAutomatic);
 if (!prompt) return;
 document.getElementById('copyPromptBtn').classList.toggle('hidden', isAutomatic);
 if (!isAutomatic) {
@@ -43,13 +43,21 @@ await requestCompletion(prompt);
 }
 
 async function requestCompletion(prompt) {
-const endpointValue = document.getElementById('apiEndpointInput').value.trim();
+const serviceId = window.AppConfig.appSettings.serviceId;
+const configuredService = window.ApiServices.find((service) => service.id === serviceId);
+const service = serviceId === 'custom'
+  ? {
+      ...window.ApiServices.find((item) => item.id === 'openai'),
+      id: 'custom',
+      endpoint: window.AppConfig.appSettings.customEndpoint,
+    }
+  : configuredService;
+const endpointValue = service?.endpoint || '';
 const modelValue = document.getElementById('apiModelInput').value.trim();
-const apiKeyHeader = document.getElementById('apiKeyHeaderInput').value.trim();
 const customConfigValue = document.getElementById('apiCustomConfigInput').value.trim();
 const apiKey = document.getElementById('apiKeyInput').value;
-if (!endpointValue || !apiKeyHeader || !apiKey) {
-  showToast('Enter an API endpoint, API key header name, and key in Options to use automatic mode.', true);
+if (!service || !endpointValue || !apiKey) {
+  showToast('Select an API service, enter its required endpoint, and provide an API key.', true);
   return;
 }
 let endpoint;
@@ -76,9 +84,7 @@ if (customConfigValue) {
     return;
   }
 }
-window.AppConfig.appSettings.endpoint = endpointValue;
-window.AppConfig.appSettings.model = modelValue;
-window.AppConfig.appSettings.apiKeyHeader = apiKeyHeader;
+window.AppConfig.appSettings.model = modelValue || service.defaultModel;
 window.AppConfig.appSettings.customConfig = customConfigValue;
 window.AppConfig.saveSettings();
 const generateButton = document.getElementById('generatePromptBtn');
@@ -89,11 +95,14 @@ try {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
-      [apiKeyHeader]: apiKey,
+      [service.apiKeyHeader]: `${service.apiKeyPrefix || ''}${apiKey}`,
     },
     body: JSON.stringify({
-      ...(modelValue ? { model: modelValue } : {}),
-      input: prompt,
+      ...service.buildRequestBody({
+        model: modelValue || service.defaultModel,
+        prompt,
+        schema: getResumeOutputSchema(),
+      }),
       ...customConfig,
     }),
   });
@@ -102,11 +111,7 @@ try {
     throw new Error(`API returned ${response.status}${detail ? `: ${detail}` : ''}`);
   }
   const data = await response.json();
-  const content = typeof data.output_text === 'string'
-    ? data.output_text
-    : Array.isArray(data.outputs)
-      ? data.outputs.filter((item) => item?.type === 'text').map((item) => item.text || '').join('')
-      : data.choices?.[0]?.message?.content;
+  const content = service.parseResponse(data);
   if (typeof content !== 'string' || !content.trim()) {
     throw new Error('API response did not contain generated text.');
   }
