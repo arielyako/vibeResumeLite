@@ -38,11 +38,24 @@ let activePromptTemplate = DEFAULT_PROMPT_TEMPLATE;
 const customVariableValues = {};
 const APP_SETTINGS_KEY = 'viberesume_settings';
 const INVENTORY_KEY = 'viberesume_resume_inventory';
-let appSettings = { mode: 'manual', endpoint: '', coverLetterLength: 180 };
+let appSettings = {
+  mode: 'manual',
+  endpoint: 'https://generativelanguage.googleapis.com/v1beta/interactions',
+  model: 'gemini-helium',
+  customConfig: '',
+  coverLetterLength: 180,
+};
 try {
   activePromptTemplate = localStorage.getItem(PROMPT_TEMPLATE_KEY) || DEFAULT_PROMPT_TEMPLATE;
   const savedSettings = JSON.parse(localStorage.getItem(APP_SETTINGS_KEY) || '{}');
   appSettings = { ...appSettings, ...savedSettings, mode: savedSettings.mode === 'auto' ? 'auto' : 'manual' };
+  appSettings.endpoint = typeof appSettings.endpoint === 'string' && appSettings.endpoint.trim()
+    ? appSettings.endpoint
+    : 'https://generativelanguage.googleapis.com/v1beta/interactions';
+  appSettings.model = typeof appSettings.model === 'string' && appSettings.model.trim()
+    ? appSettings.model
+    : 'gemini-helium';
+  appSettings.customConfig = typeof appSettings.customConfig === 'string' ? appSettings.customConfig : '';
   appSettings.coverLetterLength = Math.min(300, Math.max(100, Number(appSettings.coverLetterLength) || 180));
 } catch (error) {
   console.warn('Saved settings could not be loaded.', error);

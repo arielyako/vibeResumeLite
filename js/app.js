@@ -66,8 +66,13 @@ resumeMarkdownInput.addEventListener('input', () => {
   }
 });
 
-document.getElementById('themeToggleBtn').addEventListener('click', () => {
-  const isDark = document.documentElement.classList.toggle('dark');
+const themeToggle = document.getElementById('themeToggleBtn');
+themeToggle.checked = document.documentElement.classList.contains('dark');
+themeToggle.setAttribute('aria-checked', String(themeToggle.checked));
+themeToggle.addEventListener('change', () => {
+  const isDark = themeToggle.checked;
+  document.documentElement.classList.toggle('dark', isDark);
+  themeToggle.setAttribute('aria-checked', String(isDark));
   try {
     localStorage.setItem('resume_redactor_theme', isDark ? 'dark' : 'light');
   } catch (error) {

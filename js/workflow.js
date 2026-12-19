@@ -44,9 +44,11 @@ await requestCompletion(prompt);
 
 async function requestCompletion(prompt) {
 const endpointValue = document.getElementById('apiEndpointInput').value.trim();
+const modelValue = document.getElementById('apiModelInput').value.trim();
+const customConfigValue = document.getElementById('apiCustomConfigInput').value.trim();
 const apiKey = document.getElementById('apiKeyInput').value;
-if (!endpointValue || !apiKey) {
-  showToast('Enter an API endpoint and key in Options to use automatic mode.', true);
+if (!endpointValue || !modelValue || !apiKey) {
+  showToast('Enter an API endpoint, model name, and key in Options to use automatic mode.', true);
   return;
 }
 let endpoint;
@@ -60,22 +62,38 @@ if (endpoint.protocol !== 'https:' && endpoint.hostname !== 'localhost' && endpo
   showToast('Use HTTPS for API endpoints (HTTP is allowed for localhost).', true);
   return;
 }
+let customConfig = {};
+if (customConfigValue) {
+  try {
+    customConfig = JSON.parse(customConfigValue);
+  } catch (error) {
+    showToast(`Custom JSON config is invalid: ${error.message}`, true);
+    return;
+  }
+  if (!customConfig || typeof customConfig !== 'object' || Array.isArray(customConfig)) {
+    showToast('Custom JSON config must be a JSON object.', true);
+    return;
+  }
+}
 window.AppConfig.appSettings.endpoint = endpointValue;
+window.AppConfig.appSettings.model = modelValue;
+window.AppConfig.appSettings.customConfig = customConfigValue;
 window.AppConfig.saveSettings();
 const generateButton = document.getElementById('generatePromptBtn');
 generateButton.disabled = true;
-generateButton.textContent = 'Generating…';
+generateButton.querySelector('span').textContent = 'Generating…';
 try {
   const response = await fetch(endpoint.href, {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
-      Authorization: `Bearer ${apiKey}`,
+      'x-goog-api-key': apiKey,
     },
     body: JSON.stringify({
-      model: 'gpt-4o-mini',
-      messages: [{ role: 'user', content: prompt }],
-      temperature: 0.2,
+      model: modelValue,
+      input: prompt,
+      temperature: 0.4,
+      ...customConfig,
     }),
   });
   if (!response.ok) {
@@ -83,9 +101,13 @@ try {
     throw new Error(`API returned ${response.status}${detail ? `: ${detail}` : ''}`);
   }
   const data = await response.json();
-  const content = data.choices?.[0]?.message?.content;
+  const content = typeof data.output_text === 'string'
+    ? data.output_text
+    : Array.isArray(data.outputs)
+      ? data.outputs.filter((item) => item?.type === 'text').map((item) => item.text || '').join('')
+      : data.choices?.[0]?.message?.content;
   if (typeof content !== 'string' || !content.trim()) {
-    throw new Error('API response did not contain choices[0].message.content.');
+    throw new Error('API response did not contain generated text.');
   }
   llmJsonInput.value = content;
   reconstructSection.classList.remove('hidden');
