@@ -45,10 +45,11 @@ await requestCompletion(prompt);
 async function requestCompletion(prompt) {
 const endpointValue = document.getElementById('apiEndpointInput').value.trim();
 const modelValue = document.getElementById('apiModelInput').value.trim();
+const apiKeyHeader = document.getElementById('apiKeyHeaderInput').value.trim();
 const customConfigValue = document.getElementById('apiCustomConfigInput').value.trim();
 const apiKey = document.getElementById('apiKeyInput').value;
-if (!endpointValue || !modelValue || !apiKey) {
-  showToast('Enter an API endpoint, model name, and key in Options to use automatic mode.', true);
+if (!endpointValue || !apiKeyHeader || !apiKey) {
+  showToast('Enter an API endpoint, API key header name, and key in Options to use automatic mode.', true);
   return;
 }
 let endpoint;
@@ -77,6 +78,7 @@ if (customConfigValue) {
 }
 window.AppConfig.appSettings.endpoint = endpointValue;
 window.AppConfig.appSettings.model = modelValue;
+window.AppConfig.appSettings.apiKeyHeader = apiKeyHeader;
 window.AppConfig.appSettings.customConfig = customConfigValue;
 window.AppConfig.saveSettings();
 const generateButton = document.getElementById('generatePromptBtn');
@@ -87,11 +89,12 @@ try {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
-      'x-goog-api-key': apiKey,
+      [apiKeyHeader]: apiKey,
     },
     body: JSON.stringify({
-      model: modelValue,
+      ...(modelValue ? { model: modelValue } : {}),
       input: prompt,
+      temperature: 0.4,
       ...customConfig,
     }),
   });
