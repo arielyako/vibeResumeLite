@@ -94,7 +94,6 @@ try {
     body: JSON.stringify({
       ...(modelValue ? { model: modelValue } : {}),
       input: prompt,
-      temperature: 0.4,
       ...customConfig,
     }),
   });
