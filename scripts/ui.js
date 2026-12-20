@@ -78,6 +78,20 @@ const input = createUiElement('textarea', `w-full flex-1 rounded-xl border borde
 input.id = id;
 input.rows = rows;
 input.placeholder = placeholder;
+if (id === 'resumeMarkdownInput') {
+  const collapseButton = createUiElement('button', 'text-xs font-medium text-sky-700 dark:text-sky-300 hover:underline cursor-pointer', 'Collapse');
+  collapseButton.type = 'button';
+  collapseButton.setAttribute('aria-expanded', 'true');
+  collapseButton.setAttribute('aria-controls', id);
+  collapseButton.addEventListener('click', () => {
+    const expanded = collapseButton.getAttribute('aria-expanded') === 'true';
+    collapseButton.setAttribute('aria-expanded', String(!expanded));
+    collapseButton.textContent = expanded ? 'Expand' : 'Collapse';
+    hint.classList.toggle('hidden', expanded);
+    input.classList.toggle('hidden', expanded);
+  });
+  top.append(collapseButton);
+}
 card.append(top, hint, input);
 return card;
 }
@@ -109,7 +123,7 @@ const resumeCard = createInputCard(
   'This inventory is saved in this browser until you clear it. Sensitive data is redacted locally before sending.',
   'resumeMarkdownInput',
   16,
-  '# **Name**\n<p class="contact">Contact details</p>\n\nSummary\n\n## Experience\n### **Role** | **Company, Location** | *Dates*\n- Accomplishment'
+  '# **Name**\n<p class="contact">Contact details</p>\n\nSummary\n\n## Experience\n### **Role** | **Company, Location** | *Dates*\n- Accomplishment\n\n## Education\n* **Degree** | University, Location | *Dates*\n\n## Skills\n* category: skill, skill'
 );
 grid.append(jobCard, createSkippedJobDescriptionCard(), resumeCard);
 }
