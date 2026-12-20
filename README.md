@@ -1,19 +1,8 @@
 # VibeResume LITE
 
 <div style="text-align: center;">
-  <a href="https://arielyako.github.io/vibeResumeLite/" style="
-    display: inline-block;
-    background-color: #7dd3fc;
-    color: white;
-    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-    font-size: 16px;
-    font-weight: 700;
-    text-decoration: none;
-    padding: 12px 28px;
-    border-radius: 9999px;
-    box-shadow: 0 4px 10px rgba(125, 211, 252, 0.4);
-  ">
-    🚀 Live Demo
+  <a href="https://arielyako.github.io/vibeResumeLite/">
+    <img src="https://capsule-render.vercel.app/api?type=blur&height=300&color=gradient&text=%F0%9F%9A%80Demo&strokeWidth=2&section=footer&reversal=true&fontAlign=50&stroke=E0E0E0&fontSize=55&textBg=false">
   </a>
 </div>
 
