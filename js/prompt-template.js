@@ -30,7 +30,7 @@ const DEFAULT_PROMPT_TEMPLATE = [
 '   - Keep all placeholder tokens (such as `[REDACTED_COMPANY_1]`, `[REDACTED_UNIVERSITY_1]`, and `[REDACTED_LOCATION_1]`) completely intact and unmodified in their exact fields.',
 '   - Do NOT add dates, contact fields, or project URLs to the output JSON.',
 '5. **Output Format:**',
-'   - Return ONLY valid, parseable JSON adhering strictly to the schema appended at the end of this prompt (no conversational preamble or postscript).'
+'   - Return ONLY valid, parseable JSON matching the required output structure (no conversational preamble or postscript).'
 ].join('\n');
 
 const PROMPT_TEMPLATE_KEY = 'viberesume_prompt_template';
@@ -40,26 +40,23 @@ const APP_SETTINGS_KEY = 'viberesume_settings';
 const INVENTORY_KEY = 'viberesume_resume_inventory';
 let appSettings = {
   mode: 'manual',
-  endpoint: 'https://generativelanguage.googleapis.com/v1beta/interactions',
-  model: 'google-helium',
-  apiKeyHeader: 'x-goog-api-key',
+  serviceId: 'google',
+  model: 'gemini-helium',
+  customEndpoint: '',
   customConfig: '',
   coverLetterLength: 180,
 };
 try {
   activePromptTemplate = localStorage.getItem(PROMPT_TEMPLATE_KEY) || DEFAULT_PROMPT_TEMPLATE;
   const savedSettings = JSON.parse(localStorage.getItem(APP_SETTINGS_KEY) || '{}');
-  appSettings = { ...appSettings, ...savedSettings, mode: savedSettings.mode === 'auto' ? 'auto' : 'manual' };
-  appSettings.endpoint = typeof appSettings.endpoint === 'string' && appSettings.endpoint.trim()
-    ? appSettings.endpoint
-    : 'https://generativelanguage.googleapis.com/v1beta/interactions';
+  const { endpoint: _legacyEndpoint, apiKeyHeader: _legacyApiKeyHeader, ...settings } = savedSettings;
+  appSettings = { ...appSettings, ...settings, mode: savedSettings.mode === 'auto' ? 'auto' : 'manual' };
+  appSettings.serviceId = typeof appSettings.serviceId === 'string' ? appSettings.serviceId : 'google';
   appSettings.model = typeof appSettings.model === 'string'
     ? appSettings.model
-    : 'google-helium';
-  if (appSettings.model === 'gemini-helium') appSettings.model = 'google-helium';
-  appSettings.apiKeyHeader = typeof appSettings.apiKeyHeader === 'string' && appSettings.apiKeyHeader.trim()
-    ? appSettings.apiKeyHeader
-    : 'x-goog-api-key';
+    : 'gemini-helium';
+  if (appSettings.model === 'google-helium') appSettings.model = 'gemini-helium';
+  appSettings.customEndpoint = typeof appSettings.customEndpoint === 'string' ? appSettings.customEndpoint : '';
   appSettings.customConfig = typeof appSettings.customConfig === 'string' ? appSettings.customConfig : '';
   appSettings.coverLetterLength = Math.min(300, Math.max(100, Number(appSettings.coverLetterLength) || 180));
 } catch (error) {

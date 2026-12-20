@@ -579,6 +579,58 @@ closeList();
 return htmlParts.join('\n');
 }
 
+function getResumeOutputSchema() {
+return {
+  type: 'object',
+  properties: {
+    cover_letter: { type: 'string' },
+    summary: { type: 'string' },
+    experience: {
+      type: 'array',
+      items: {
+        type: 'object',
+        properties: {
+          role: { type: 'string' },
+          company: { type: 'string' },
+          location: { type: 'string' },
+          bullets: { type: 'array', items: { type: 'string' } },
+        },
+        required: ['role', 'company', 'location', 'bullets'],
+        additionalProperties: false,
+      },
+    },
+    projects: {
+      type: 'array',
+      items: {
+        type: 'object',
+        properties: {
+          name: { type: 'string' },
+          bullets: { type: 'array', items: { type: 'string' } },
+        },
+        required: ['name', 'bullets'],
+        additionalProperties: false,
+      },
+    },
+    education: {
+      type: 'array',
+      items: {
+        type: 'object',
+        properties: {
+          degree: { type: 'string' },
+          university: { type: 'string' },
+          location: { type: 'string' },
+          gpa: { type: 'string' },
+        },
+        required: ['degree', 'university', 'location', 'gpa'],
+        additionalProperties: false,
+      },
+    },
+  },
+  required: ['cover_letter', 'summary', 'experience', 'projects', 'education'],
+  additionalProperties: false,
+};
+}
+
 function buildJsonOutputSchemaExample() {
 const schemaExample = {
 cover_letter: 'A tailored cover letter in Markdown, within the requested word count...',
