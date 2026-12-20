@@ -23,3 +23,7 @@
 4. **Redaction Token Preservation (CRITICAL):**
   	- Keep all placeholder tokens (such as `[REDACTED_COMPANY_1]`, `[REDACTED_UNIVERSITY_1]`, and `[REDACTED_LOCATION_1]`) completely intact and unmodified in their exact fields.
   	- Do NOT add dates, contact fields, or project URLs to the output JSON.
+5. **Relevant Skills:**
+  - Select only skills from the candidate's inventory that are relevant to the target job description; do not infer or add skills.
+  - Group the selected skills under accurate, concise categories, preserving the original skill names.
+  - Return skills as a JSON object whose category keys map to arrays of skill strings, for example: `"skills": {"Programming Languages": ["JavaScript", "TypeScript"]}`.

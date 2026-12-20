@@ -43,6 +43,7 @@ summary: '',
 experience: [],
 projects: [],
 education: [],
+skills: Object.create(null),
 };
 
 let i = 0;
@@ -92,7 +93,7 @@ i++;
 }
 parsed.summary = summaryLines.join(' ').trim();
 
-// Parse sections: ## Experience, ## Projects, ## Education
+// Parse sections: ## Experience, ## Projects, ## Education, and ## Skills
 let currentSection = '';
 let currentExp = null;
 let currentProj = null;
@@ -110,6 +111,8 @@ currentSection = 'experience';
 currentSection = 'projects';
 } else if (heading.includes('education')) {
 currentSection = 'education';
+} else if (heading.includes('skill')) {
+currentSection = 'skills';
 } else {
 currentSection = heading;
 }
@@ -205,6 +208,19 @@ if (match) {
 const lastEdu = parsed.education[parsed.education.length - 1];
 lastEdu.gpaLabel = match[1].trim();
 lastEdu.gpa = match[2].trim();
+}
+}
+} else if (currentSection === 'skills' && /^[-*]\s+/.test(trimmed)) {
+const skillLine = trimmed.replace(/^[-*]\s+/, '');
+const separatorIndex = skillLine.indexOf(':');
+if (separatorIndex !== -1) {
+const category = skillLine.slice(0, separatorIndex).trim();
+const categorySkills = skillLine.slice(separatorIndex + 1)
+  .split(',')
+  .map((skill) => skill.trim())
+  .filter(Boolean);
+if (category) {
+parsed.skills[category] = [...(parsed.skills[category] || []), ...categorySkills];
 }
 }
 }
@@ -348,6 +364,9 @@ summary: redactedSummary,
 experience: redactedExperience,
 projects: redactedProjects,
 education: redactedEducation,
+skills: Object.fromEntries(
+  Object.entries(parsedResume.skills || {}).map(([category, skills]) => [category, skills.slice()])
+ ),
 };
 }
 
@@ -372,6 +391,9 @@ return text;
 const experienceList = Array.isArray(llmJsonObj.experience) ? llmJsonObj.experience : [];
 const projectsList = Array.isArray(llmJsonObj.projects) ? llmJsonObj.projects : [];
 const educationList = Array.isArray(llmJsonObj.education) ? llmJsonObj.education : [];
+const skillsObject = llmJsonObj.skills && typeof llmJsonObj.skills === 'object' && !Array.isArray(llmJsonObj.skills)
+  ? llmJsonObj.skills
+  : {};
 
 return {
 cover_letter: unredactTokens(llmJsonObj.cover_letter || ''),
@@ -401,6 +423,12 @@ dates: edu.dates
 gpaLabel: edu.gpaLabel || window.localVault.educationLabels[idx] || 'GPA',
 gpa: unredactTokens(edu.gpa || ''),
 })),
+skills: Object.fromEntries(
+  Object.entries(skillsObject).map(([category, skills]) => [
+    category,
+    Array.isArray(skills) ? skills.map(unredactTokens) : [],
+  ])
+),
 };
 }
 
@@ -465,6 +493,16 @@ out.push(`- ${parts.join(' | ')}${lineEnding}`);
 if (hasGpa) {
 const label = edu.gpaLabel || 'GPA';
 out.push(`  ${label}: ${edu.gpa}`);
+}
+});
+}
+
+if (resumeObj.skills && Object.keys(resumeObj.skills).length > 0) {
+if (out[out.length - 1] !== '') out.push('');
+out.push('## Skills');
+Object.entries(resumeObj.skills).forEach(([category, skills]) => {
+if (Array.isArray(skills) && skills.length > 0) {
+out.push(`* ${category}: ${skills.join(', ')}`);
 }
 });
 }
@@ -627,8 +665,15 @@ return {
         additionalProperties: false,
       },
     },
+    skills: {
+      type: 'object',
+      additionalProperties: {
+        type: 'array',
+        items: { type: 'string' },
+      },
+    },
   },
-  required: ['cover_letter', 'summary', 'experience', 'projects', 'education'],
+  required: ['cover_letter', 'summary', 'experience', 'projects', 'education', 'skills'],
   additionalProperties: false,
 };
 }
@@ -663,6 +708,10 @@ location: '[REDACTED_LOCATION_1]',
 gpa: 'n/X',
 },
 ],
+skills: {
+'Programming Languages': ['JavaScript', 'TypeScript'],
+'Cloud Platforms': ['AWS'],
+},
 };
 
 return [
