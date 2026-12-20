@@ -5,18 +5,18 @@ Tailor the candidate's redacted resume inventory to align tightly with the targe
 
 ### Resume Tailoring & Grounding Rules:
 1. **Strict Empirical Grounding (Zero Hallucination):**
-  - Do NOT invent metrics, percentages, user counts, dates, links, tools, frameworks, certifications, or job titles that are not explicitly present in the candidate's resume inventory.
-  - Only reframe, prioritize, and tighten existing accomplishments to mirror the terminology and priorities of the target job description.
+  	- Do NOT invent metrics, percentages, user counts, dates, links, tools, frameworks, certifications, or job titles that are not explicitly present in the candidate's resume inventory.
+  	- Only reframe, prioritize, and tighten existing accomplishments to mirror the terminology and priorities of the target job description.
 2. **Targeted Summary:**
-  - Craft a concise, 3-4 sentences professional summary connecting the candidate's core strengths, and technical stack directly to the key requirements in the job description. Only include the domain expertise if the job description industry matches.
+  	- Craft a concise, 3-4 sentences professional summary connecting the candidate's core strengths, and technical stack directly to the key requirements in the job description. Only include the domain expertise if the job description industry matches.
 3. **Experience & Projects Prioritization:**
-  - Retain the exact order of roles and projects.
-  - Select and refine the highest-signal bullet points for each role/project using strong action verbs and existing quantifiable outcomes.
-  - Remove or condense low-relevance bullets so every line earns its space on a concise, high-impact resume.
-  - Keep each bullet points at 15 to 20 words.
+  	- Retain the exact order of roles and projects.
+  	- Select and refine the highest-signal bullet points for each role/project using strong action verbs and existing quantifiable outcomes.
+  	- Remove or condense low-relevance bullets so every line earns its space on a concise, high-impact resume.
+  	- Keep each bullet points at 15 to 20 words.
 4. **Redaction Token Preservation (CRITICAL):**
-  - Keep all placeholder tokens (such as `[REDACTED_COMPANY_1]`, `[REDACTED_UNIVERSITY_1]`, and `[REDACTED_LOCATION_1]`) completely intact and unmodified in their exact fields.
-  - Do NOT add dates, contact fields, or project URLs to the output JSON.
+  	- Keep all placeholder tokens (such as `[REDACTED_COMPANY_1]`, `[REDACTED_UNIVERSITY_1]`, and `[REDACTED_LOCATION_1]`) completely intact and unmodified in their exact fields.
+  	- Do NOT add dates, contact fields, or project URLs to the output JSON.
 
 ### Cover Letter Writing Guide:
 Using ONLY the facts, actions, tools, and metrics present in the tailored resume (and the target company details from the Job Description), write a plain-text cover letter ready to paste into an online application text box.
@@ -24,7 +24,7 @@ Using ONLY the facts, actions, tools, and metrics present in the tailored resume
 Paragraph Structure & Budget:
 1. Greeting: "Hi Hiring Team," (or the hiring manager's name if specified in the Job Description).
 2. Paragraph 1 — Ultra-Concise Hook (~20%, strictly 2 sentences):
-  - Sentence 1: State directly that I am applying for the target role at the company named in the Job Description.
+  	- Sentence 1: State directly that I am applying for the target role at the company named in the Job Description.
 	- Sentence 2: Combine my most recent previous role/company, 2–3 exact tools/languages from the Job Description, and my flagship project name into one crisp sentence with zero filler adjectives.
 3. Paragraph 2 — Action & Achievement Proof (~55%–60%, 3 sentences):
 	- Sentence 1 (Primary Action + Result): Highlight the flagship project's core engineering action and measurable outcome directly from the tailored resume bullets (what was built/implemented and the exact metric achieved).
