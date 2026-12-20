@@ -20,6 +20,16 @@ while ((match = tokenRegex.exec(templateStr)) !== null) {
 return { hasJobDescription, hasResumeInventory, hasInput, customVars };
 }
 
+function expandPromptTemplateForEditor(templateStr) {
+const sections = window.PROMPT_TEMPLATE_SECTIONS;
+const coverLetterLength = window.AppConfig.appSettings.coverLetterLength;
+return templateStr
+  .replace(/\{\{\s*resume_tailoring_prompt\s*\}\}/g, () => sections.resumeTailoring)
+  .replace(/\{\{\s*cover_letter_prompt\s*\}\}/g, () => (
+    coverLetterLength < 300 ? sections.coverLetterA : sections.coverLetterB
+  ));
+}
+
 function adaptFormToActiveTemplate() {
 const info = extractTemplateVariables(window.AppConfig.activePromptTemplate);
 const needsJobDescription = info.hasJobDescription || info.hasInput;
@@ -65,7 +75,7 @@ const editor = document.getElementById('promptTemplateEditorInput');
 const close = () => modal.classList.add('hidden');
 
 openButton.addEventListener('click', () => {
-  editor.value = window.AppConfig.activePromptTemplate;
+  editor.value = expandPromptTemplateForEditor(window.AppConfig.activePromptTemplate);
   modal.classList.remove('hidden');
   editor.focus();
 });
@@ -78,7 +88,7 @@ document.addEventListener('keydown', (event) => {
   if (event.key === 'Escape' && !modal.classList.contains('hidden')) close();
 });
 document.getElementById('resetPromptTemplateBtn').addEventListener('click', () => {
-  editor.value = window.AppConfig.DEFAULT_PROMPT_TEMPLATE;
+  editor.value = expandPromptTemplateForEditor(window.AppConfig.DEFAULT_PROMPT_TEMPLATE);
   showToast('Editor reset to default prompt template');
 });
 document.getElementById('savePromptTemplateBtn').addEventListener('click', () => {
