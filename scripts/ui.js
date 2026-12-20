@@ -1,3 +1,60 @@
+const APP_NAME = 'vibeResume LITE';
+const DEFAULT_PROMPT_TEMPLATE = window.DEFAULT_PROMPT_TEMPLATE;
+const PROMPT_TEMPLATE_KEY = 'viberesume_prompt_template';
+let activePromptTemplate = DEFAULT_PROMPT_TEMPLATE;
+const customVariableValues = {};
+const APP_SETTINGS_KEY = 'viberesume_settings';
+const INVENTORY_KEY = 'viberesume_resume_inventory';
+let appSettings = {
+  mode: 'manual',
+  serviceId: 'google',
+  model: 'gemini-helium',
+  customEndpoint: '',
+  customConfig: '',
+  coverLetterLength: 180,
+};
+try {
+  activePromptTemplate = localStorage.getItem(PROMPT_TEMPLATE_KEY) || DEFAULT_PROMPT_TEMPLATE;
+  const savedSettings = JSON.parse(localStorage.getItem(APP_SETTINGS_KEY) || '{}');
+  const { endpoint: _legacyEndpoint, apiKeyHeader: _legacyApiKeyHeader, ...settings } = savedSettings;
+  appSettings = { ...appSettings, ...settings, mode: savedSettings.mode === 'auto' ? 'auto' : 'manual' };
+  appSettings.serviceId = typeof appSettings.serviceId === 'string' ? appSettings.serviceId : 'google';
+  appSettings.model = typeof appSettings.model === 'string'
+    ? appSettings.model
+    : 'gemini-helium';
+  if (appSettings.model === 'google-helium') appSettings.model = 'gemini-helium';
+  appSettings.customEndpoint = typeof appSettings.customEndpoint === 'string' ? appSettings.customEndpoint : '';
+  appSettings.customConfig = typeof appSettings.customConfig === 'string' ? appSettings.customConfig : '';
+  appSettings.coverLetterLength = Math.min(300, Math.max(100, Number(appSettings.coverLetterLength) || 180));
+} catch (error) {
+  console.warn('Saved settings could not be loaded.', error);
+}
+
+window.AppConfig = {
+  APP_NAME,
+  get activePromptTemplate() { return activePromptTemplate; },
+  set activePromptTemplate(value) {
+    activePromptTemplate = value;
+    try {
+      localStorage.setItem(PROMPT_TEMPLATE_KEY, value);
+    } catch (error) {
+      console.warn('Prompt template could not be saved.', error);
+    }
+  },
+  DEFAULT_PROMPT_TEMPLATE,
+  customVariableValues,
+  APP_SETTINGS_KEY,
+  INVENTORY_KEY,
+  get appSettings() { return appSettings; },
+  saveSettings() {
+    try {
+      localStorage.setItem(APP_SETTINGS_KEY, JSON.stringify(appSettings));
+    } catch (error) {
+      console.warn('Settings could not be saved.', error);
+    }
+  },
+};
+
 function createUiElement(tag, className, text) {
 const element = document.createElement(tag);
 if (className) element.className = className;
