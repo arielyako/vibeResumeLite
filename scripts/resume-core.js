@@ -479,6 +479,16 @@ out.push('');
 });
 }
 
+if (resumeObj.skills && Object.keys(resumeObj.skills).length > 0) {
+if (out[out.length - 1] !== '') out.push('');
+out.push('## Skills');
+Object.entries(resumeObj.skills).forEach(([category, skills]) => {
+if (Array.isArray(skills) && skills.length > 0) {
+out.push(`* ${category}: ${skills.join(', ')}`);
+}
+});
+}
+  
 if (resumeObj.education && resumeObj.education.length > 0) {
 if (out[out.length - 1] !== '') out.push('');
 out.push('## Education');
@@ -493,16 +503,6 @@ out.push(`- ${parts.join(' | ')}${lineEnding}`);
 if (hasGpa) {
 const label = edu.gpaLabel || 'GPA';
 out.push(`  ${label}: ${edu.gpa}`);
-}
-});
-}
-
-if (resumeObj.skills && Object.keys(resumeObj.skills).length > 0) {
-if (out[out.length - 1] !== '') out.push('');
-out.push('## Skills');
-Object.entries(resumeObj.skills).forEach(([category, skills]) => {
-if (Array.isArray(skills) && skills.length > 0) {
-out.push(`* ${category}: ${skills.join(', ')}`);
 }
 });
 }
