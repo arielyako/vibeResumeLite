@@ -41,7 +41,7 @@ const INVENTORY_KEY = 'viberesume_resume_inventory';
 let appSettings = {
   mode: 'manual',
   serviceId: 'google',
-  model: 'google-helium',
+  model: 'gemini-helium',
   customEndpoint: '',
   customConfig: '',
   coverLetterLength: 180,
@@ -54,8 +54,8 @@ try {
   appSettings.serviceId = typeof appSettings.serviceId === 'string' ? appSettings.serviceId : 'google';
   appSettings.model = typeof appSettings.model === 'string'
     ? appSettings.model
-    : 'google-helium';
-  if (appSettings.model === 'gemini-helium') appSettings.model = 'google-helium';
+    : 'gemini-helium';
+  if (appSettings.model === 'google-helium') appSettings.model = 'gemini-helium';
   appSettings.customEndpoint = typeof appSettings.customEndpoint === 'string' ? appSettings.customEndpoint : '';
   appSettings.customConfig = typeof appSettings.customConfig === 'string' ? appSettings.customConfig : '';
   appSettings.coverLetterLength = Math.min(300, Math.max(100, Number(appSettings.coverLetterLength) || 180));
