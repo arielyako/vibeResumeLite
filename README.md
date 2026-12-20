@@ -1,7 +1,7 @@
 # VibeResume LITE
 
 <div style="text-align: center;">
-  <a href="https://arielyako.github.io/vibeResumeLite/">
+  <a href="https://arielyako.github.io/vibeResumeLite/" target="_blank">
     <img src="https://capsule-render.vercel.app/api?type=blur&height=300&color=gradient&text=%F0%9F%9A%80Demo&strokeWidth=2&section=footer&reversal=true&fontAlign=50&stroke=E0E0E0&fontSize=55&textBg=false">
   </a>
 </div>
