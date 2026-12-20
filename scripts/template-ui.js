@@ -1,5 +1,5 @@
 function extractTemplateVariables(templateStr) {
-const reserved = new Set(['job_description', 'resume_inventory', 'input', 'cover_letter_length']);
+const reserved = new Set(['job_description', 'resume_inventory', 'input', 'cover_letter_length', 'resume_tailoring_prompt', 'cover_letter_prompt']);
 const customVars = [];
 const seenCustom = new Set();
 let hasJobDescription = false;

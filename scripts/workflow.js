@@ -14,6 +14,13 @@ const combinedInput = JSON.stringify({
   resume_inventory: redacted,
 }, null, 2);
 let prompt = window.AppConfig.activePromptTemplate
+  .replace(/\{\{\s*resume_tailoring_prompt\s*\}\}/g, () => window.PROMPT_TEMPLATE_SECTIONS.resumeTailoring)
+  .replace(/\{\{\s*cover_letter_prompt\s*\}\}/g, () => {
+    const coverLetterLength = window.AppConfig.appSettings.coverLetterLength;
+    return coverLetterLength < 300
+      ? window.PROMPT_TEMPLATE_SECTIONS.coverLetterA
+      : window.PROMPT_TEMPLATE_SECTIONS.coverLetterB;
+  })
   .replace(/\{\{\s*job_description\s*\}\}/g, () => safeJobDescription)
   .replace(/\{\{\s*resume_inventory\s*\}\}/g, () => inventoryJson)
   .replace(/\{\{\s*input\s*\}\}/g, () => combinedInput)
