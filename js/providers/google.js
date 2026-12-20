@@ -13,7 +13,7 @@ function buildGoogleRequestBody({ model: modelName, prompt, schema }) {
 function parseGoogleInteractionResponse(data) {
   if (!Array.isArray(data?.step)) return '';
 
-  return data.step
+  return data.steps
     .filter((item) => item?.type === 'model_output' && Array.isArray(item.content))
     .flatMap((item) => item.content)
     .filter((item) => item?.type === 'text' && typeof item.text === 'string')
