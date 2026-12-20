@@ -21,11 +21,24 @@ function loadScript(source) {
 }
 
 async function startApplication() {
-  const response = await fetch(new URL('./prompt-template.md', import.meta.url));
-  if (!response.ok) {
-    throw new Error(`Failed to load prompt-template.md (${response.status})`);
-  }
-  window.DEFAULT_PROMPT_TEMPLATE = await response.text();
+  const sectionSources = {
+    main: './prompt-main.md',
+    resumeTailoring: './resume-tailoring-prompt.md',
+    coverLetterA: './cover-letter-prompt-a.md',
+    coverLetterB: './cover-letter-prompt-b.md',
+  };
+  const entries = await Promise.all(
+    Object.entries(sectionSources).map(async ([name, source]) => {
+      const response = await fetch(new URL(source, import.meta.url));
+      if (!response.ok) {
+        throw new Error(`Failed to load ${source} (${response.status})`);
+      }
+      return [name, await response.text()];
+    }),
+  );
+  const sections = Object.fromEntries(entries);
+  window.PROMPT_TEMPLATE_SECTIONS = sections;
+  window.DEFAULT_PROMPT_TEMPLATE = sections.main;
 
   for (const source of applicationScripts) {
     await loadScript(source);
