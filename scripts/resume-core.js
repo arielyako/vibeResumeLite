@@ -478,6 +478,8 @@ if (resumeObj.name) header.push(`# **${resumeObj.name}**`);
 if (resumeObj.contactHtml) header.push(resumeObj.contactHtml);
 const body = String(coverLetter || '').trim();
 if (body) header.push('', body);
+const firstName = String(resumeObj?.name || '').trim().split(/\s+/)[0];
+if (firstName) header.push('', `Best regards,\n${firstName}`);
 return header.join('\n').trim();
 }
 
