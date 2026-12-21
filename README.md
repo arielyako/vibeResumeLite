@@ -12,4 +12,6 @@ Resume inventory is saved in browser storage until **Clear** is selected. Prompt
 
 The generated response includes both a tailored resume and a cover letter. Set the desired cover letter length (100–300 words) in **Options**. Both documents can be previewed, printed/saved as PDF, and downloaded as Markdown.
 
-The default prompt is in [`scripts/prompt-template.md`](scripts/prompt-template.md) and can be edited directly. The app fetches this file at startup, so serve the project over HTTP instead of opening `index.html` directly (for example, run `python3 -m http.server 8000` and open `http://localhost:8000`).
+Prompt templates are plain JavaScript string values in [`prompts/`](prompts/) and are loaded as classic scripts, so the app does not need a local server for startup; you can open `index.html` directly. Automatic API requests may still be subject to browser CORS restrictions when opened from a `file://` URL.
+
+To compile the app's local HTML, CSS, JavaScript, and prompts into one file, run `python3 scripts/build_single_file.py`. This creates `vibeResumeLite.html`; the Tailwind and Google Fonts CDN references remain external and require internet access.
