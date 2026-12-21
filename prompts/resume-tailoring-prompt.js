@@ -1,5 +1,6 @@
 window.PROMPT_TEMPLATE_SECTIONS = window.PROMPT_TEMPLATE_SECTIONS || {};
-window.PROMPT_TEMPLATE_SECTIONS.resumeTailoring = '### Resume Tailoring & Grounding Rules:',
+window.PROMPT_TEMPLATE_SECTIONS.resumeTailoring = [
+'### Resume Tailoring & Grounding Rules:',
 '1. **Strict Empirical Grounding (Zero Hallucination):**',
 '    - Do NOT invent metrics, percentages, user counts, dates, links, tools, frameworks, certifications, or job titles that are not explicitly present in the candidate\'s resume inventory.',
 '    - Only reframe, prioritize, and tighten existing accomplishments to mirror the terminology and priorities of the target job description.',

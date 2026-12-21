@@ -1,5 +1,6 @@
 window.PROMPT_TEMPLATE_SECTIONS = window.PROMPT_TEMPLATE_SECTIONS || {};
-window.PROMPT_TEMPLATE_SECTIONS.coverLetterA ='### Cover Letter Writing Guide:',
+window.PROMPT_TEMPLATE_SECTIONS.coverLetterA = [
+'### Cover Letter Writing Guide:',
 'Using ONLY the facts, actions, tools, and metrics present in the tailored resume (and the target company details from the Job Description), write a plain-text cover letter ready to paste into an online application text box.',
 '',
 'Paragraph Structure & Budget:',
