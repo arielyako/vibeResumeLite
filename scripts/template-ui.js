@@ -20,13 +20,23 @@ while ((match = tokenRegex.exec(templateStr)) !== null) {
 return { hasJobDescription, hasResumeInventory, hasInput, customVars };
 }
 
-function expandPromptTemplateForEditor(templateStr) {
+function getPromptModule(name) {
 const sections = window.PROMPT_TEMPLATE_SECTIONS;
 const coverLetterLength = window.AppConfig.appSettings.coverLetterLength;
+const modules = {
+  RESUME_TAILORING_PROMPT: sections.resumeTailoring,
+  COVER_LETTER_PROMPT: coverLetterLength < 300 ? sections.coverLetterA : sections.coverLetterB,
+};
+return modules[name];
+}
+
+function expandPromptTemplateForEditor(templateStr) {
+const sections = window.PROMPT_TEMPLATE_SECTIONS;
 return templateStr
+  .replace(/<<([A-Z0-9_]+)>>/g, (token, name) => getPromptModule(name) || token)
   .replace(/\{\{\s*resume_tailoring_prompt\s*\}\}/g, () => sections.resumeTailoring)
   .replace(/\{\{\s*cover_letter_prompt\s*\}\}/g, () => (
-    coverLetterLength < 300 ? sections.coverLetterA : sections.coverLetterB
+    window.AppConfig.appSettings.coverLetterLength < 300 ? sections.coverLetterA : sections.coverLetterB
   ));
 }
 
