@@ -83,7 +83,14 @@ const SAMPLE_RESUME_MARKDOWN = [
 '- Provided deterministic fiber-priority lanes for gameplay simulation versus background asset decompression, preventing audio underruns under heavy streaming load.',
 '- Benchmarked against standard heap allocators across synthetic stress workloads, cutting average allocation latency by 64% with predictable memory ceilings.',
 '',
+'## Skills',
+'- Programming: C++, Java, TypeScript, Rust',
+'- Game Engine and framework: Unity, Vulkan, SDL2, SQLite, Unreal, Blender',
+'- Language: Japanese, English',
+'',
 '## Education',
+'- **M.Sc. in Game Engineering & Interactive Media** | Millennium Science School, Kivotos | *Apr 2026 - Mar 2027*\\\n',
+'  GPA: 4.11/4.30 (Graduate Dept. Rank #2)',
 '- **B.Eng. in Game Engineering & Interactive Media** | Millennium Science School, Kivotos | *Apr 2021 - Mar 2025*\\\n',
 '  GPA: 3.85/4.00'
 ].join('\n');
