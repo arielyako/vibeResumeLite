@@ -1,5 +1,9 @@
 const APP_NAME = 'vibeResume LITE';
 const DEFAULT_PROMPT_TEMPLATE = window.DEFAULT_PROMPT_TEMPLATE;
+const buildDefaultPromptTemplate = window.buildDefaultPromptTemplate;
+const isDefaultPromptTemplate = (template) => [100, 300].some((length) => (
+  template.trim() === buildDefaultPromptTemplate(length).trim()
+));
 const PROMPT_TEMPLATE_KEY = 'viberesume_prompt_template';
 let activePromptTemplate = DEFAULT_PROMPT_TEMPLATE;
 const customVariableValues = {};
@@ -14,7 +18,7 @@ let appSettings = {
   coverLetterLength: 180,
 };
 try {
-  activePromptTemplate = localStorage.getItem(PROMPT_TEMPLATE_KEY) || DEFAULT_PROMPT_TEMPLATE;
+  const savedPromptTemplate = localStorage.getItem(PROMPT_TEMPLATE_KEY);
   const savedSettings = JSON.parse(localStorage.getItem(APP_SETTINGS_KEY) || '{}');
   const { endpoint: _legacyEndpoint, apiKeyHeader: _legacyApiKeyHeader, ...settings } = savedSettings;
   appSettings = { ...appSettings, ...settings, mode: savedSettings.mode === 'auto' ? 'auto' : 'manual' };
@@ -26,13 +30,18 @@ try {
   appSettings.customEndpoint = typeof appSettings.customEndpoint === 'string' ? appSettings.customEndpoint : '';
   appSettings.customConfig = typeof appSettings.customConfig === 'string' ? appSettings.customConfig : '';
   appSettings.coverLetterLength = Math.min(300, Math.max(100, Number(appSettings.coverLetterLength) || 180));
+  activePromptTemplate = savedPromptTemplate || buildDefaultPromptTemplate(appSettings.coverLetterLength);
 } catch (error) {
   console.warn('Saved settings could not be loaded.', error);
 }
 
 window.AppConfig = {
   APP_NAME,
-  get activePromptTemplate() { return activePromptTemplate; },
+  get activePromptTemplate() {
+    return isDefaultPromptTemplate(activePromptTemplate)
+      ? buildDefaultPromptTemplate(appSettings.coverLetterLength)
+      : activePromptTemplate;
+  },
   set activePromptTemplate(value) {
     activePromptTemplate = value;
     try {
@@ -41,7 +50,9 @@ window.AppConfig = {
       console.warn('Prompt template could not be saved.', error);
     }
   },
-  DEFAULT_PROMPT_TEMPLATE,
+  get DEFAULT_PROMPT_TEMPLATE() {
+    return buildDefaultPromptTemplate(appSettings.coverLetterLength);
+  },
   customVariableValues,
   APP_SETTINGS_KEY,
   INVENTORY_KEY,
