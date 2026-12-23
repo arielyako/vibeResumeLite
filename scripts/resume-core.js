@@ -623,8 +623,7 @@ function getResumeOutputSchema() {
 return {
   type: 'object',
   properties: {
-    cover_letter: { type: 'string' },
-    summary: { type: 'string' },
+    reasoning: {type: 'string'},
     experience: {
       type: 'array',
       items: {
@@ -672,16 +671,17 @@ return {
         items: { type: 'string' },
       },
     },
+    summary: { type: 'string' },
+    cover_letter: { type: 'string' }
   },
-  required: ['cover_letter', 'summary', 'experience', 'projects', 'education', 'skills'],
+  required: ['experience', 'projects', 'education', 'skills','summary','cover_letter'],
   additionalProperties: false,
 };
 }
 
 function buildJsonOutputSchemaExample() {
 const schemaExample = {
-cover_letter: 'A tailored cover letter in Markdown, within the requested word count...',
-summary: 'Tailored 2-3 sentence summary aligned to the job description...',
+reasoning:"your thoughts behind the job description's terminology and core requirements/stacks, reason behind the bullet point selection, thoughts behind the bullet point reframe and rephrase, and plan for summary and cover letter.",
 experience: [
 {
 role: 'Role Title',
@@ -709,9 +709,11 @@ gpa: 'n/X',
 },
 ],
 skills: {
-'Programming Languages': ['JavaScript', 'TypeScript'],
-'Cloud Platforms': ['AWS'],
+'category1': ['tech1','tech2','...'],
+'category2': ['tech1','tech2','...']
 },
+summary: 'Tailored 3 sentence summary aligned to the job description...',
+cover_letter: 'A tailored cover letter, within the requested word count...'
 };
 
 return [
