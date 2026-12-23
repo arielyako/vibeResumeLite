@@ -11,6 +11,10 @@ window.buildDefaultPromptTemplate = (coverLetterLength = 180) => {
     "",
     coverLetterLength < 300 ? sections.coverLetterA : sections.coverLetterB,
     "",
+    ' ### Redaction Token Preservation (CRITICAL):',
+    '- Keep all placeholder tokens (such as `[REDACTED_COMPANY_1]`, `[REDACTED_UNIVERSITY_1]`, and `[REDACTED_LOCATION_1]`) completely intact and unmodified in their exact fields.',
+    '- Do NOT add dates, contact fields, or project URLs to the output JSON.',
+    ''
     "### Candidate Resume Inventory (Redacted JSON):",
     "{{resume_inventory}}",
     "",
