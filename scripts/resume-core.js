@@ -681,7 +681,7 @@ return {
 
 function buildJsonOutputSchemaExample() {
 const schemaExample = {
-reasoning:"your thoughts behind the job description's terminology and core requirements/stacks, reason behind the bullet point selection, thoughts behind the bullet point reframe and rephrase, and plan for summary and cover letter.",
+reasoning:"your thoughts behind the job description's terminology and core requirements/stacks, reason behind the bullet point selection, thoughts behind the bullet point reframe and rephrase, and plan for summary and cover letter in .md format.",
 experience: [
 {
 role: 'Role Title',
@@ -723,6 +723,7 @@ return [
 '```json',
 JSON.stringify(schemaExample, null, 2),
 '```',
+'ONLY OUTPUT THE JSON'
 ].join('\n');
 }
 
