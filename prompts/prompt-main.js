@@ -17,7 +17,7 @@ window.buildDefaultPromptTemplate = (coverLetterLength = 180) => {
     '',
     '### Reasoning Output:',
     '- **Job Description Breakdown:** Identify the core required tech stack, domain terminology, and must-have vs. nice-to-have skills from the job description;',
-    '- **Evidence Mapping:** Justify each selected role, project, and bullet point by tying it directly to the JD requirements—without fabricating metrics or altering job titles;',
+    '- **Evidence Mapping:** Justify each selected role, project, and bullet point by tying it directly to the Job Description requirements—without fabricating metrics or altering job titles;',
     '- **Reframing Rationale:** Explain how selected bullets were rephrased to mirror the Job Description\'s terminology while keeping all underlying facts and impact accurate;',
     '- **Summary & Cover Letter Plan:** Outline the positioning strategy and key value propositions to highlight in both;',
     '',
