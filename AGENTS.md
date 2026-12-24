@@ -18,7 +18,6 @@ VibeResume LITE is a browser-based resume-tailoring app. It parses and redacts r
 ## Prompt template conventions
 
 - Keep the main template in `prompts/prompt-main.js` as one array entry per output line, joined with `"\n"`.
-- Use `<<RESUME_TAILORING_PROMPT>>` and `<<COVER_LETTER_PROMPT>>` for the two reusable prompt modules. Module expansion is implemented in `scripts/template-ui.js`; keep the editor's insert-token buttons in `index.html` synchronized.
 - Use `{{resume_inventory}}` and `{{job_description}}` for the separate prompt inputs. `scripts/workflow.js` substitutes their redacted inventory JSON and job-description text.
 - Existing templates may also use `{{input}}` for the combined JSON input and `{{cover_letter_length}}` for the configured length. Preserve these supported variables.
 - The cover-letter module is selected by configured word count in `scripts/template-ui.js`; keep that selection consistent for both rendered prompts and the template editor.
